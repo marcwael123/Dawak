@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% from 'components/ui.html' import empty_state %}
+{% block title %}Pharmacy dashboard{% endblock %}
+{% block content %}
+  <div class="stack">
+    <h1>Pharmacy dashboard</h1>
+    {{ empty_state('Inventory tools are in development.', 'This dashboard will be used to manage the pharmacy’s listings.') }}
+  </div>
+{% endblock %}

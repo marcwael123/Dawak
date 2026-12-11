@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from 'components/ui.html' import link_button %}
+{% block title %}{{ error.name }}{% endblock %}
+{% block content %}
+  <div class="stack">
+    <h1>{{ error.name }}</h1>
+    {% if error.code == 401 %}
+      <p>Sign in to view this page.</p>
+      <div>{{ link_button('Sign in', url_for('auth.login')) }}</div>
+    {% else %}
+      <p>{{ error.description }}</p>
+      <div>{{ link_button('Go home', url_for('search.home')) }}</div>
+    {% endif %}
+  </div>
+{% endblock %}

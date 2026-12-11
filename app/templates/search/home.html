@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% from 'components/ui.html' import link_button %}
+{% block content %}
+  <section class="hero stack">
+    <h1>Medication availability</h1>
+    <p>Dawak is being developed to help patients find medications at local pharmacies.</p>
+    <div>{{ link_button('Medication search', url_for('search.index')) }}</div>
+  </section>
+{% endblock %}

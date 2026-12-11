@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% from 'components/ui.html' import empty_state %}
+{% block title %}Medication search{% endblock %}
+{% block content %}
+  <div class="stack">
+    <h1>Medication search</h1>
+    {{ empty_state('Search is in development.', 'Medication listings will appear here once search is available.') }}
+  </div>
+{% endblock %}

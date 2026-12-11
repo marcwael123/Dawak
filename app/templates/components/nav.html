@@ -1,0 +1,9 @@
+<header class="site-header">
+  <nav class="container nav" aria-label="Main navigation">
+    <a class="brand" href="{{ url_for('search.home') }}">Dawak</a>
+    <ul class="nav-links">
+      <li><a href="{{ url_for('search.index') }}"{% if request.endpoint == 'search.index' %} aria-current="page"{% endif %}>Medication search</a></li>
+      <li><a href="{{ url_for('auth.login') }}"{% if request.endpoint == 'auth.login' %} aria-current="page"{% endif %}>Sign in</a></li>
+    </ul>
+  </nav>
+</header>
