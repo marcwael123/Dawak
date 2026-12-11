@@ -1,0 +1,41 @@
+{% macro link_button(label, href) -%}
+  <a class="button" href="{{ href }}">{{ label }}</a>
+{%- endmacro %}
+
+{% macro submit_button(label) -%}
+  <button class="button" type="submit">{{ label }}</button>
+{%- endmacro %}
+
+{% macro csrf_field() -%}
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro field(name, label, type='text', value='', error=none) -%}
+  <div class="field">
+    <label for="{{ name }}">{{ label }}</label>
+    <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}"{% if error %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+    {% if error %}<p id="{{ name }}-error" class="field-error">{{ error }}</p>{% endif %}
+  </div>
+{%- endmacro %}
+
+{% macro search_field(name, label, value='') -%}
+  {{ field(name, label, type='search', value=value) }}
+{%- endmacro %}
+
+{% macro card(title) -%}
+  <section class="card">
+    <h2>{{ title }}</h2>
+    {{ caller() }}
+  </section>
+{%- endmacro %}
+
+{% macro status(label, tone='neutral') -%}
+  <span class="status status-{{ tone }}">{{ label }}</span>
+{%- endmacro %}
+
+{% macro empty_state(title, detail) -%}
+  <section class="empty-state">
+    <h2>{{ title }}</h2>
+    <p>{{ detail }}</p>
+  </section>
+{%- endmacro %}
