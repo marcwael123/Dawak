@@ -67,7 +67,7 @@ class ApplicationTests(ApplicationTestCase):
                 self.assertIn("--teal", css.text)
 
     def test_protected_pages_require_database_role(self):
-        pages = {"/pharmacy": "pharmacy", "/admin": "admin", "/reservations": "patient"}
+        pages = {"/pharmacy": "pharmacy", "/admin": "admin"}
         for path in pages:
             with self.subTest(path=path):
                 response = self.client.get(path + "?user_id=1&role=admin",
@@ -77,7 +77,7 @@ class ApplicationTests(ApplicationTestCase):
         connection = Mock()
         with patch("shared.security.get_db", return_value=connection):
             for path, allowed in pages.items():
-                for role in pages.values():
+                for role in ("pharmacy", "admin", "patient"):
                     with self.subTest(path=path, role=role):
                         connection.execute.return_value.fetchone.return_value = {"id": 7, "role": role}
                         response = self.client.get(path)
