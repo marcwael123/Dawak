@@ -15,8 +15,7 @@ COPY --from=builder /install /usr/local
 
 RUN useradd --create-home appuser
 
-COPY --chown=appuser:appuser app.py .
-
+COPY --chown=appuser:appuser . .
 USER appuser
 
 EXPOSE 5000
