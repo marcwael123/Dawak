@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from 'components/ui.html' import empty_state %}
+{% block title %}Manage reservations{% endblock %}
+{% block content %}
+  <div class="stack">
+    <h1>Manage reservations</h1>
+    {% if reservations %}
+      {% set pharmacy_view = true %}
+      {% include 'reservations/table.html' %}
+    {% else %}
+      {{ empty_state('No reservations yet', 'Requests for your pharmacy will appear here.') }}
+    {% endif %}
+  </div>
+{% endblock %}

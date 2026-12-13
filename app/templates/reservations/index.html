@@ -4,6 +4,10 @@
 {% block content %}
   <div class="stack">
     <h1>My reservations</h1>
-    {{ empty_state('Reservations are in development.', 'Patients will be able to track their reservations here.') }}
+    {% if reservations %}
+      {% include 'reservations/table.html' %}
+    {% else %}
+      {{ empty_state('No reservations yet', 'Your medication requests will appear here.') }}
+    {% endif %}
   </div>
 {% endblock %}
