@@ -20,14 +20,14 @@ Public search queries join `inventory_listings`, `medications`, and `pharmacies`
 
 ## Cross-module handoff
 
-+- **Marc Wael, reservations.** Each result row links to `url_for("reservations.create", listing_id=item.listing_id)` so patients can initiate a reservation directly from an available listing.
+- **Marc Wael, reservations.** Each result row links to url_for('reservations.create', listing_id=item.listing_id) so patients can initiate a reservation directly from an available listing.
 - **John George, authentication.** Public search remains accessible to anonymous visitors without requiring login.
-- +*Philopater Helmy, pharmacy dashboard.** Inventory updates and verification timestamps (`last_verified_at`) recorded by approved pharmacies control listing visibility and freshness in public search results.
+- **Philopater Helmy, pharmacy dashboard.** Inventory updates and last_verified_at timestamps control search visibility and freshness.
 
 ## Tests and verification
 
-Run the search test suite with the PostgreSQL test environment configured:
+Run the search test suite:
 
-```powershell
+`powershell
 pytest tests\test_search.py -v
-```
+`
