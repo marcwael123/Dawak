@@ -9,6 +9,7 @@ from shared.security import verify_password
 from test_application import ApplicationTestCase
 
 
+@patch.dict(os.environ, {"S3_BUCKET_NAME": ""})
 class RegistrationTests(ApplicationTestCase):
     path = "/register/patient"
 
@@ -106,6 +107,7 @@ class RegistrationTests(ApplicationTestCase):
 
 
 @unittest.skipUnless(os.getenv("DAWAK_TEST_DATABASE") == "1", "requires isolated PostgreSQL")
+@patch.dict(os.environ, {"S3_BUCKET_NAME": ""})
 class RegistrationDatabaseTests(ApplicationTestCase):
     def test_insert_and_duplicate(self):
         path = "/register/patient"

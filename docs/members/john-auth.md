@@ -1,8 +1,8 @@
 # Dawak | Authentication and local Docker verification
 
-John George · CSE363 Cloud Computing · feature/john · 15 December 2026
+John George · CSE363 Cloud Computing · feature/john · Updated 16 December 2026
 
-## Result
+## Original Docker result
 
 The patient and pharmacy test accounts signed in with their original passwords after Docker Compose removed and recreated the containers. PostgreSQL retained patient ID 1 and pharmacy user ID 3 with approved status. The local bind mount preserved the database independently of the containers.
 
@@ -73,7 +73,41 @@ $env:DAWAK_TEST_DATABASE="0"
 python -B -m unittest test_auth test_application test_login test_reservations -v
 ~~~
 
-The review run passed 22 tests with no failures. Eleven tests requiring isolated PostgreSQL were skipped. The login tests use SQLite and the registration unit tests mock database calls. Run the database suite against a dedicated disposable seeded database before relying on those checks.
+The original local run passed 22 tests and skipped 11 database cases. The follow-up run below includes the database cases.
+
+## Review follow-up on 16 December
+
+The baseline at 53e7e67 passed 39 of 40 tests. After five new tests, 44 of 45 passed with zero skipped and one failure. All 20 tests in test_auth, test_auth_review and test_login passed. PostgreSQL-backed tests ran against a fresh loopback-only PostgreSQL 16.16 cluster with synthetic seed data. Unit tests still use mocks or SQLite where specified. Docker was unavailable for this rerun. Neither the local Compose database nor AWS was used.
+
+To repeat, initialize an empty isolated PostgreSQL 16 database with database/schema.sql and database/seed.sql. Set DB_HOST, DB_PORT, POSTGRES_DB, POSTGRES_USER and POSTGRES_PASSWORD in a fresh shell for that disposable instance only. Use the app dependencies and a test secret. Never run discovery against a deployment database.
+
+~~~powershell
+$env:PYTHONPATH="app;tests"
+$env:DAWAK_TEST_DATABASE="1"
+python -B -m unittest discover -s tests -v
+~~~
+
+The remaining failure is test_freshness_and_approval_checked_at_creation_and_confirmation in tests/test_reservations.py at line 165. The test expects a service message. The existing session guard rejects the suspended pharmacy earlier with HTTP 401. The new independent test verifies the session loses user_id and every reservation and inventory row remains identical. Marc owns the original assertion. Keep the later pending-medication assertion for approved pharmacies. No changes were made to the guard or Marc's tests.
+
+## Pharmacy documents and storage handoff
+
+The proposed registration contract uses one verification PDF up to 5 MiB. Confirm document types, count, size, key prefix and cleanup ownership with Abdelrahman before merge. The upload field appears when S3_BUCKET_NAME is set or the storage extension is registered. With neither configured the original document-free flow remains available for local testing. Deployment must require storage configuration. Setting only a bucket without the adapter causes a valid submission to return 503 and roll back.
+
+The shared provider should register app.extensions["pharmacy_documents"] and implement put_private(key, data) returning the exact version ID plus delete_version(key, version). Use a private, versioned bucket and bounded timeouts. The generated key uses a random identifier. Registration checks file count, MIME type, extension, size and PDF markers. These are preliminary checks. A production provider needs content validation and a safe review process. The proxy request limit must accommodate multipart overhead. The application request cap is 5 MiB plus 128 KiB.
+
+The registration transaction creates the user and pending pharmacy, uploads the document and inserts its key and version into pharmacy_documents. Duplicate email checks precede upload. Upload failure rolls back database changes. A rejected reference insert triggers deletion of that exact version. Mocked provider tests covered failures and version tracking with real PostgreSQL. No real storage adapter has been verified.
+
+Cleanup limitations remain. A timeout after storage accepts a write, an invalid version response, a crash, an uncertain commit or a failed deletion can leave unreferenced objects. Logs identify keys for reconciliation. The storage owner must arrange durable reconciliation and verify database references before deleting anything. No automatic retry worker exists. Do not claim orphan-free operation or merge the upload path as production-ready yet.
+
+See the [IAM matrix and lab plan](john-iam.md). AWS tests remain pending.
+
+## References and contribution disclosure
+
+- [Team database design](../database-design.md), [application foundation](../application-foundation.md) and [reservation ownership](marc-reservations.md).
+- [Flask file uploads](https://flask.palletsprojects.com/en/stable/patterns/fileuploads/) and [Psycopg transaction management](https://www.psycopg.org/psycopg3/docs/basic/transactions.html).
+- [S3 operation permissions](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-with-s3-policy-actions.html).
+
+John performed the original Docker build, permission checks, manual browser authentication, local admin setup, SQL approval simulation and container recreation. OpenAI Codex assisted with application code, test design, the isolated PostgreSQL reruns, analysis and documentation. The planned S3 and IAM activities have no live evidence yet.
 
 ## Code walkthrough
 

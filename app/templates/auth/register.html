@@ -5,7 +5,7 @@
 {% block content %}
   <section class="card stack" style="max-width: 32rem; margin-inline: auto">
     <h1>{{ heading }}</h1>
-    <form method="post">
+    <form method="post"{% if require_document %} enctype="multipart/form-data"{% endif %}>
       {{ csrf_field() }}
       {% set fields = [
         ('full_name', 'Full name', 'text', 150, 'name'),
@@ -38,6 +38,15 @@
           {% endif %}
         </div>
       {% endfor %}
+      {% if require_document %}
+        <div class="field">
+          <label for="document">Pharmacy verification document (PDF, up to 5 MiB)</label>
+          <input type="file" id="document" name="document" accept=".pdf,application/pdf" required>
+          {% if errors and errors.document %}
+            <p class="field-error" role="alert">{{ errors.document }}</p>
+          {% endif %}
+        </div>
+      {% endif %}
       {{ submit_button('Submit for approval' if pharmacy else 'Create account') }}
     </form>
   </section>

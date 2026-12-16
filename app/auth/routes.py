@@ -1,11 +1,13 @@
 import re
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 from psycopg import Error
 from werkzeug.exceptions import ServiceUnavailable
 
 from shared.db import get_db, transaction
 from shared.security import hash_password, login_required, sign_in, sign_out, verify_password
+
+from . import documents
 
 
 bp = Blueprint("auth", __name__)
@@ -65,6 +67,13 @@ def register_patient():
     return _register("patient")
 
 
+@bp.url_value_preprocessor
+def limit_pharmacy_upload(endpoint, values):
+    # Bound multipart input before the CSRF hook parses request.form.
+    if endpoint == "auth.register_pharmacy":
+        request.max_content_length = documents.MAX_BYTES + 128 * 1024
+
+
 @bp.route("/register/pharmacy", methods=["GET", "POST"])
 def register_pharmacy():
     return _register("pharmacy")
@@ -77,8 +86,13 @@ def _valid_phone(phone):
 
 def _register(role):
     template = f"auth/register_{role}.html"
+    require_document = role == "pharmacy" and documents.enabled()
+
+    def form(errors=None):
+        return render_template(template, errors=errors, require_document=require_document)
+
     if request.method == "GET":
-        return render_template(template)
+        return form()
 
     name = request.form.get("full_name", "").strip()
     email = request.form.get("email", "").strip().lower()
@@ -97,7 +111,9 @@ def _register(role):
     if password != request.form.get("confirm_password"):
         errors["confirm_password"] = "Passwords do not match."
 
+    document = None
     if role == "pharmacy":
+        document = documents.read_document(errors)
         pharmacy_name = request.form.get("pharmacy_name", "").strip()
         address = request.form.get("address", "").strip()
         area = request.form.get("area", "").strip()
@@ -113,9 +129,11 @@ def _register(role):
             errors["pharmacy_phone"] = "Enter a valid pharmacy phone number."
 
     if errors:
-        return render_template(template, errors=errors), 400
+        return form(errors), 400
 
     password_hash = hash_password(password)
+    uploaded = None
+    committing = False
     try:
         with transaction() as db:
             user = db.execute(
@@ -126,15 +144,30 @@ def _register(role):
             ).fetchone()
             if user is None:
                 errors["email"] = "This email is already registered."
-                return render_template(template, errors=errors), 409
+                return form(errors), 409
 
             if role == "pharmacy":
-                db.execute(
+                pharmacy = db.execute(
                     """INSERT INTO pharmacies (user_id, name, address, area, phone, status)
-                       VALUES (%s, %s, %s, %s, %s, 'pending')""",
+                       VALUES (%s, %s, %s, %s, %s, 'pending') RETURNING id""",
                     (user["id"], pharmacy_name, address, area, pharmacy_phone),
-                )
-    except Error:
+                ).fetchone()
+                if document:
+                    uploaded = documents.upload(document)
+                    db.execute(
+                        """INSERT INTO pharmacy_documents
+                           (pharmacy_id, document_type, s3_object_key, s3_version_id)
+                           VALUES (%s, 'verification', %s, %s)""",
+                        (pharmacy["id"], *uploaded),
+                    )
+            committing = True
+    except Error as exc:
+        if uploaded:
+            if committing and not exc.sqlstate:
+                # A lost commit response can mean PostgreSQL kept the reference.
+                current_app.logger.error("Reconcile verification commit key=%s version=%s", *uploaded)
+            else:
+                documents.undo_upload(*uploaded)
         raise ServiceUnavailable("Registration is temporarily unavailable. Please try again.") from None
 
     if role == "pharmacy":

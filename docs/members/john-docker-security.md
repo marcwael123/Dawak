@@ -1,6 +1,7 @@
 # Dawak Docker security verification
 
-John George · CSE363 Cloud Computing · feature/john  
+John George · CSE363 Cloud Computing · feature/john
+
 Local image `dawak-web:v1` · Docker Desktop Linux containers
 
 ## Result
@@ -64,3 +65,9 @@ POSTGRES_PASSWORD configured: True
 
 - Review which variables the web service needs and limit its access accordingly.
 - In AWS Academy, identify the available EC2 instance role and document permitted and denied operations against the team's approved test resources. No AWS permissions were tested here.
+
+## References and contribution disclosure
+
+John ran the Docker and PowerShell checks locally. OpenAI Codex helped prepare the commands, interpret the supplied output and draft this report. The pharmacy document follow-up ran separately on isolated PostgreSQL with mock storage. Its Docker image and AWS integration remain unverified.
+
+See the [team Docker setup](../../compose.yaml), [image instructions](../../app/Dockerfile), [Dockerfile reference](https://docs.docker.com/reference/dockerfile/) and [IAM test plan](john-iam.md).
