@@ -68,10 +68,12 @@ def register_patient():
 
 
 @bp.url_value_preprocessor
-def limit_pharmacy_upload(endpoint, values):
+def limit_auth_request(endpoint, values):
     # Bound multipart input before the CSRF hook parses request.form.
     if endpoint == "auth.register_pharmacy":
         request.max_content_length = documents.MAX_BYTES + 128 * 1024
+    elif request.method == "POST":
+        request.max_content_length = 64 * 1024
 
 
 @bp.route("/register/pharmacy", methods=["GET", "POST"])
@@ -86,7 +88,9 @@ def _valid_phone(phone):
 
 def _register(role):
     template = f"auth/register_{role}.html"
-    require_document = role == "pharmacy" and documents.enabled()
+    require_document = role == "pharmacy" and documents.required()
+    if require_document and not documents.available():
+        return render_template(template, storage_unavailable=True), 503
 
     def form(errors=None):
         return render_template(template, errors=errors, require_document=require_document)
@@ -111,9 +115,10 @@ def _register(role):
     if password != request.form.get("confirm_password"):
         errors["confirm_password"] = "Passwords do not match."
 
-    document = None
+    if request.files and not require_document:
+        return form({"files": "This registration form does not accept attachments."}), 400
+    document = documents.read_document(errors) if require_document else None
     if role == "pharmacy":
-        document = documents.read_document(errors)
         pharmacy_name = request.form.get("pharmacy_name", "").strip()
         address = request.form.get("address", "").strip()
         area = request.form.get("area", "").strip()
@@ -163,7 +168,7 @@ def _register(role):
             committing = True
     except Error as exc:
         if uploaded:
-            if committing and not exc.sqlstate:
+            if committing and (not exc.sqlstate or exc.sqlstate.startswith("08")):
                 # A lost commit response can mean PostgreSQL kept the reference.
                 current_app.logger.error("Reconcile verification commit key=%s version=%s", *uploaded)
             else:

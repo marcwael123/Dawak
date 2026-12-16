@@ -4,6 +4,8 @@ import unittest
 from io import BytesIO
 from unittest.mock import Mock, patch
 
+from psycopg import OperationalError
+
 from auth.documents import MAX_BYTES
 from shared.db import get_db
 from test_application import ApplicationTestCase
@@ -49,8 +51,38 @@ class DocumentTests(ApplicationTestCase):
 
     def test_missing_adapter(self):
         del self.app.extensions["pharmacy_documents"]
-        with patch.dict(os.environ, {"S3_BUCKET_NAME": "synthetic"}), patch("auth.routes.transaction"):
+        with patch.dict(os.environ, {"S3_BUCKET_NAME": "synthetic"}), patch("auth.routes.transaction") as tx:
+            page = self.client.get(self.path)
+            self.assertEqual(page.status_code, 503)
+            self.assertNotIn('name="document"', page.text)
             self.assertEqual(self.submit().status_code, 503)
+            tx.assert_not_called()
+
+    def test_only_one_expected_attachment(self):
+        def pdf():
+            return BytesIO(b"%PDF-1.7 synthetic %%EOF"), "demo.pdf", "application/pdf"
+
+        with patch("auth.routes.transaction") as tx:
+            for files in ({"document": [pdf(), pdf()]}, {"document": pdf(), "extra": pdf()}):
+                result = self.client.post(self.path, data={**self.form, **files})
+                self.assertEqual(result.status_code, 400)
+            patient = self.client.post("/register/patient", data={**self.form, "document": pdf()})
+            self.assertEqual(patient.status_code, 400)
+            tx.assert_not_called()
+        self.store.put_private.assert_not_called()
+
+    def test_invalid_version_cannot_reach_database(self):
+        with patch("auth.routes.transaction") as tx, self.assertLogs(self.app.logger, "ERROR"):
+            self.store.put_private.return_value = "v1\x00"
+            self.assertEqual(self.submit().status_code, 503)
+            self.assertEqual(tx.return_value.__enter__.return_value.execute.call_count, 2)
+
+    def test_commit_unknown_preserves_version_for_reconciliation(self):
+        with patch("auth.routes.transaction") as tx, self.assertLogs(self.app.logger, "ERROR") as logs:
+            tx.return_value.__exit__.side_effect = OperationalError("connection lost")
+            self.assertEqual(self.submit().status_code, 503)
+        self.store.delete_version.assert_not_called()
+        self.assertIn("Reconcile verification commit", str(logs.output))
 
     @unittest.skipUnless(os.getenv("DAWAK_TEST_DATABASE") == "1", "requires isolated PostgreSQL")
     def test_version_link_and_duplicate(self):

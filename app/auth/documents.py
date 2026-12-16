@@ -9,15 +9,19 @@ from werkzeug.exceptions import ServiceUnavailable
 MAX_BYTES = 5 * 1024 * 1024
 
 
-def enabled():
-    return bool(os.getenv("S3_BUCKET_NAME") or "pharmacy_documents" in current_app.extensions)
+def required():
+    bucket = current_app.config.get("S3_BUCKET_NAME", os.getenv("S3_BUCKET_NAME"))
+    return bool(bucket or "pharmacy_documents" in current_app.extensions)
+
+
+def available():
+    store = current_app.extensions.get("pharmacy_documents")
+    return callable(getattr(store, "put_private", None)) and callable(getattr(store, "delete_version", None))
 
 
 def read_document(errors):
     files = request.files.getlist("document")
-    if not enabled() and not files:
-        return None
-    if len(files) != 1 or not files[0].filename:
+    if set(request.files) != {"document"} or len(files) != 1 or not files[0].filename:
         errors["document"] = "Choose one verification PDF."
         return None
     file = files[0]
@@ -33,12 +37,11 @@ def read_document(errors):
 
 def upload(data):
     store = current_app.extensions.get("pharmacy_documents")
-    if store is None:
-        raise ServiceUnavailable("Document storage is unavailable. Please try again later.")
     key = f"pharmacy-verification/{uuid4().hex}.pdf"
     try:
         version = store.put_private(key, data)
-        if not isinstance(version, str) or version.strip().lower() in ("", "null"):
+        if (not isinstance(version, str) or version.strip().lower() in ("", "null")
+                or version != version.strip() or not version.isprintable()):
             raise ValueError("A versioned upload is required")
     except Exception:
         current_app.logger.error("Reconcile uncertain verification upload key=%s", key)
