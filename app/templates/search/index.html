@@ -1,9 +1,83 @@
 {% extends 'base.html' %}
 {% from 'components/ui.html' import empty_state %}
+
 {% block title %}Medication search{% endblock %}
+
 {% block content %}
-  <div class="stack">
-    <h1>Medication search</h1>
-    {{ empty_state('Search is in development.', 'Medication listings will appear here once search is available.') }}
-  </div>
+<div class="stack">
+  <h1>Medication search</h1>
+
+  <form method="get" action="{{ url_for('search.index') }}" class="stack">
+    <div>
+      <label for="q">Brand or generic name</label>
+      <input
+        id="q"
+        name="q"
+        type="text"
+        value="{{ query_text }}"
+        placeholder="Search by brand or active ingredient"
+      >
+    </div>
+
+    <div>
+      <label for="area">Area</label>
+      <select id="area" name="area">
+        <option value="">All areas</option>
+        {% for area in areas %}
+          <option value="{{ area }}" {% if area == area_filter %}selected{% endif %}>
+            {{ area }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <button type="submit">Search</button>
+      {% if query_text or area_filter %}
+        <a href="{{ url_for('search.index') }}">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if listings %}
+    <p>Results found: {{ listings|length }}</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Medication</th>
+          <th>Generic Name</th>
+          <th>Details</th>
+          <th>Pharmacy</th>
+          <th>Area</th>
+          <th>Price</th>
+          <th>Available</th>
+          <th>Last Verified</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in listings %}
+          <tr>
+            <td><strong>{{ item.brand_name }}</strong></td>
+            <td>{{ item.generic_name }}</td>
+            <td>
+              {{ item.strength }} - {{ item.dosage_form }}
+              {% if item.country_of_origin %}({{ item.country_of_origin }}){% endif %}
+            </td>
+            <td>{{ item.pharmacy_name }}</td>
+            <td>{{ item.pharmacy_area }}</td>
+            <td>{{ item.price }}</td>
+            <td>{{ item.available_quantity }}</td>
+            <td>{{ item.last_verified_at }}</td>
+            <td>
+              <a href="{{ url_for('reservations.create', listing_id=item.listing_id) }}">Reserve</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    {{ empty_state('No matching medications found.', 'Try another medication name or area filter, or check back as pharmacies update stock within the configured ' ~ freshness_hours ~ '-hour window.') }}
+  {% endif %}
+</div>
 {% endblock %}

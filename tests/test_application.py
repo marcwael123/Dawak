@@ -16,7 +16,8 @@ class ApplicationTestCase(unittest.TestCase):
     """Create an isolated Flask application with an ephemeral signing key."""
 
     def setUp(self):
-        self.app = create_app({"TESTING": True, "SECRET_KEY": secrets.token_hex(32)})
+        self.app = create_app({"TESTING": True, "SECRET_KEY": secrets.token_hex(32),
+                               "ALLOW_TEST_REGISTRATION_WITHOUT_DOCUMENT": True})
         self.client = self.app.test_client()
 
     def set_user(self, user_id):
@@ -75,15 +76,33 @@ class ApplicationTests(ApplicationTestCase):
                 self.assertEqual(response.status_code, 401)
         self.set_user(7)
         connection = Mock()
+        dashboard = {
+            "pharmacy": {"name": "Test Pharmacy", "status": "approved"},
+            "listings": [],
+            "total_listings": 0,
+            "quantity_on_hand": 0,
+            "quantity_reserved": 0,
+            "quantity_available": 0,
+            "stale_listings": 0,
+        }
         with patch("shared.security.get_db", return_value=connection):
             for path, allowed in pages.items():
                 for role in ("pharmacy", "admin", "patient"):
                     with self.subTest(path=path, role=role):
                         connection.execute.return_value.fetchone.return_value = {"id": 7, "role": role}
-                        response = self.client.get(path)
+                        if path == "/pharmacy" and role == allowed:
+                            with patch("pharmacy.routes.service.dashboard_data", return_value=dashboard), \
+                                 patch("pharmacy.routes.service.approved_medications", return_value=[]):
+                                response = self.client.get(path)
+                        elif path == "/admin" and role == allowed:
+                            with patch("admin.routes.service.overview", return_value=[]):
+                                response = self.client.get(path)
+                        else:
+                            response = self.client.get(path)
                         self.assertEqual(response.status_code, 200 if role == allowed else 403)
                         if role == allowed:
-                            self.assertIn("in development", response.text)
+                            expected = "Test Pharmacy" if path == "/pharmacy" else "Administrator dashboard"
+                            self.assertIn(expected, response.text)
             self.assertEqual(connection.execute.call_args.args[1], (7,))
 
     def test_stale_session_cannot_authorize_user(self):
