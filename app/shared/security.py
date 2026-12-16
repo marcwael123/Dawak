@@ -14,7 +14,9 @@ def get_current_user():
         g.current_user = None
         if type(user_id) is int and 0 < user_id <= 2**63 - 1:
             g.current_user = get_db().execute(
-                "SELECT id, full_name, email, role FROM users WHERE id = %s",
+                """SELECT u.id, u.full_name, u.email, u.role
+                   FROM users u LEFT JOIN pharmacies p ON p.user_id = u.id
+                   WHERE u.id = %s AND (u.role <> 'pharmacy' OR p.status = 'approved')""",
                 (user_id,),
             ).fetchone()
             if g.current_user is None:
@@ -86,3 +88,4 @@ def verify_password(password_hash, password):
 def init_app(app):
     app.before_request(protect_csrf)
     app.add_template_global(csrf_token)
+    app.add_template_global(get_current_user)
