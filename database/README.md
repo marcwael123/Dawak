@@ -1,5 +1,7 @@
 # Dawak PostgreSQL setup
 
+For deployment, follow the [role provisioning and migration procedure](../docs/deployment-hardening.md). This document's seeded checks are for isolated development databases.
+
 See the [database design and editable Mermaid ERD](../docs/database-design.md) for table definitions, constraints, and reservation transaction requirements.
 
 ## First startup

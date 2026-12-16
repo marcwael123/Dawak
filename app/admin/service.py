@@ -70,9 +70,10 @@ def change_pharmacy(id, action, review_document, verify):
         if action == "approve":
             if review_document is None:
                 raise Conflict("Confirm review of a verification document before approving.")
+            # Verification references are immutable to the runtime role.
             row = connection.execute("""
                 SELECT s3_object_key, s3_version_id FROM pharmacy_documents
-                WHERE pharmacy_id = %s AND id = %s AND document_type = 'verification' FOR SHARE
+                WHERE pharmacy_id = %s AND id = %s AND document_type = 'verification'
             """, (id, review_document)).fetchone()
             if not row:
                 raise Conflict("Select a verification document from this pharmacy application.")
