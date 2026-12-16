@@ -1,4 +1,5 @@
 from flask import Flask, jsonify, render_template
+from werkzeug.exceptions import SecurityError
 
 from admin.routes import bp as admin_bp
 from auth.routes import bp as auth_bp
@@ -7,6 +8,7 @@ from pharmacy.routes import bp as pharmacy_bp
 from reservations.routes import bp as reservations_bp
 from search.routes import bp as search_bp
 from shared import db, document_storage, security
+from shared.admin_bootstrap import bootstrap_admin
 
 
 def create_app(test_config=None):
@@ -25,6 +27,7 @@ def create_app(test_config=None):
         raise RuntimeError("Set SECRET_KEY to a randomly generated value of at least 32 characters.")
 
     db.init_app(app)
+    app.cli.add_command(bootstrap_admin)
     security.init_app(app)
     document_storage.init_app(app)
     for blueprint in (search_bp, auth_bp, pharmacy_bp, admin_bp, reservations_bp):
@@ -33,6 +36,16 @@ def create_app(test_config=None):
     @app.get("/health")
     def health():
         return jsonify(status="healthy", service="dawak")
+
+    @app.get("/ready")
+    def readiness():
+        ready = db.is_ready()
+        return jsonify(status="ready" if ready else "unavailable"), 200 if ready else 503
+
+    @app.errorhandler(SecurityError)
+    def invalid_host(error):
+        # URL generation is unavailable after host validation rejects the request.
+        return jsonify(error="Invalid request host."), 400
 
     @app.errorhandler(400)
     @app.errorhandler(401)

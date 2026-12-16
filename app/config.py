@@ -12,7 +12,9 @@ def load_config():
         "DB_HOST": os.environ.get("DB_HOST", "db"),
         "DB_PORT": os.environ.get("DB_PORT", "5432"),
         "POSTGRES_DB": os.environ.get("POSTGRES_DB"),
-        "POSTGRES_USER": os.environ.get("POSTGRES_USER"),
-        "POSTGRES_PASSWORD": os.environ.get("POSTGRES_PASSWORD"),
+        "DB_APP_USER": os.environ.get("DB_APP_USER"),
+        "DB_APP_PASSWORD": os.environ.get("DB_APP_PASSWORD"),
+        "TRUSTED_HOSTS": [host.strip() for host in os.environ.get("DAWAK_TRUSTED_HOSTS", "").split(",")
+                          if host.strip()] or None,
         "INVENTORY_FRESHNESS_HOURS": int(os.environ.get("INVENTORY_FRESHNESS_HOURS", "48")),
     }
