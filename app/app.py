@@ -6,7 +6,7 @@ from config import load_config
 from pharmacy.routes import bp as pharmacy_bp
 from reservations.routes import bp as reservations_bp
 from search.routes import bp as search_bp
-from shared import db, security
+from shared import db, document_storage, security
 
 
 def create_app(test_config=None):
@@ -26,6 +26,7 @@ def create_app(test_config=None):
 
     db.init_app(app)
     security.init_app(app)
+    document_storage.init_app(app)
     for blueprint in (search_bp, auth_bp, pharmacy_bp, admin_bp, reservations_bp):
         app.register_blueprint(blueprint)
 
@@ -37,6 +38,8 @@ def create_app(test_config=None):
     @app.errorhandler(401)
     @app.errorhandler(403)
     @app.errorhandler(404)
+    @app.errorhandler(409)
+    @app.errorhandler(503)
     def page_error(error):
         return render_template("components/error.html", error=error), error.code
 

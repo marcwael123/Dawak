@@ -162,7 +162,9 @@ class ReservationTests(ApplicationTestCase):
         self.query("UPDATE inventory_listings SET last_verified_at = CURRENT_TIMESTAMP WHERE id = %s", (self.listing,))
         self.query("UPDATE pharmacies SET status = 'suspended' WHERE id = %s", (self.pharmacies["Pharmacy One"],))
         self.assertEqual(self.request_reservation().status_code, 404)
-        self.assertIn("no longer approved", self.action(reservation_id, "confirm").text)
+        before = (self.reservation(), self.stock())
+        self.assertEqual(self.action(reservation_id, "confirm").status_code, 401)
+        self.assertEqual((self.reservation(), self.stock()), before)
         self.query("UPDATE pharmacies SET status = 'approved' WHERE id = %s", (self.pharmacies["Pharmacy One"],))
         self.query("UPDATE medications SET status = 'pending' WHERE id = %s", (self.medication,))
         self.assertEqual(self.request_reservation().status_code, 404)
@@ -215,6 +217,24 @@ class ReservationTests(ApplicationTestCase):
         self.assertIn("Only pending", self.action(reservation_id, "confirm").text)
         self.assertEqual(self.reservation()["status"], "rejected")
         self.assertEqual(self.stock(), {"quantity_on_hand": 5, "quantity_reserved": 0})
+
+    def test_concurrent_inventory_edit_and_confirmation_preserve_stock(self):
+        self.request_reservation(quantity=3)
+        reservation_id = self.reservation()["id"]
+
+        def reduce_stock():
+            return self.client_as("Pharmacy One").post(
+                f"/pharmacy/inventory/{self.listing}",
+                data={"_csrf_token": "test-token", "price": "12.50", "quantity_on_hand": "2"},
+                follow_redirects=True,
+            )
+
+        self.race([reduce_stock, lambda: self.action(reservation_id, "confirm")])
+        if self.reservation()["status"] == "confirmed":
+            self.assertEqual(self.stock(), {"quantity_on_hand": 5, "quantity_reserved": 3})
+        else:
+            self.assertEqual(self.reservation()["status"], "pending")
+            self.assertEqual(self.stock(), {"quantity_on_hand": 2, "quantity_reserved": 0})
 
     def test_concurrent_confirmation_prevents_overbooking(self):
         self.request_reservation(quantity=4)

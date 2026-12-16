@@ -130,3 +130,5 @@ See [Docker security evidence](john-docker-security.md) for container permission
 - The web process runs as UID 1000. It can modify app.py because it owns the file. Consider keeping application source root-owned and granting write access only where needed.
 - The reservation checks covered authorized access and empty lists. Creating, confirming and completing a reservation with inventory remains a separate team workflow.
 - The admin account was created after container recreation. Its persistence was not tested separately. AWS deployment and IAM permission testing remain outstanding.
+
+Final integration adds the concrete S3 adapter, authorized Admin review and a manual exact-version reconciliation command. The local registration fallback is restricted to test configuration. See the [integration report](../final-application-integration.md) for the current behavior, attribution, and test scope.

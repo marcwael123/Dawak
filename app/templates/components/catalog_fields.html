@@ -1,0 +1,8 @@
+{% macro catalog_fields(fields, medication=none) %}
+  {% for name, (label, limit) in fields.items() %}
+    <div class="field">
+      <label for="{{ name }}">{{ label }}</label>
+      <input id="{{ name }}" name="{{ name }}" maxlength="{{ limit }}" value="{{ medication[name] if medication else '' }}" required>
+    </div>
+  {% endfor %}
+{% endmacro %}

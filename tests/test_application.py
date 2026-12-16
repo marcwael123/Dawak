@@ -16,7 +16,8 @@ class ApplicationTestCase(unittest.TestCase):
     """Create an isolated Flask application with an ephemeral signing key."""
 
     def setUp(self):
-        self.app = create_app({"TESTING": True, "SECRET_KEY": secrets.token_hex(32)})
+        self.app = create_app({"TESTING": True, "SECRET_KEY": secrets.token_hex(32),
+                               "ALLOW_TEST_REGISTRATION_WITHOUT_DOCUMENT": True})
         self.client = self.app.test_client()
 
     def set_user(self, user_id):
@@ -92,6 +93,9 @@ class ApplicationTests(ApplicationTestCase):
                         if path == "/pharmacy" and role == allowed:
                             with patch("pharmacy.routes.service.dashboard_data", return_value=dashboard), \
                                  patch("pharmacy.routes.service.approved_medications", return_value=[]):
+                                response = self.client.get(path)
+                        elif path == "/admin" and role == allowed:
+                            with patch("admin.routes.service.overview", return_value=[]):
                                 response = self.client.get(path)
                         else:
                             response = self.client.get(path)

@@ -11,10 +11,10 @@ This module owns `app/search/`, the templates in `app/templates/search/`, and th
 
 ## Filtering, Freshness, and Stock Rules
 
-Public search queries join `inventory_listings`, `medications`, and `pharmacies` and enforce four visibility constraints in SQL7
+Public search queries join `inventory_listings`, `medications`, and `pharmacies` and enforce four visibility constraints in SQL.
 
 - **Approved entities only:** Both `medications.status` and `pharmacies.status` must equal `'approved'`. Pending or rejected medications and pharmacies are excluded.
-- **48-hour freshness window:** `inventory_listings.last_verified_at` must be within the last 48 hours (`il.last_verified_at >= CURRENT_TIMESTAMP - INTERVAL '48 hours'`).
+- **Shared freshness window:** Both queries bind `INVENTORY_FRESHNESS_HOURS` (48 by default). The empty state uses the same setting.
 - **Positive available stock:** Available quantity is computed as `il.quantity_on_hand - il.quantity_reserved` and must be greater than `0`.
 - **Parameterized text and area filters:** When `q` provided, results match `m.brand_name` or `m.generic_name` case-insensitively via parameterized `ILIKE` patterns. When `area` provided, results filter by exact `p.area`.
 
@@ -28,6 +28,11 @@ Public search queries join `inventory_listings`, `medications`, and `pharmacies`
 
 Run the search test suite:
 
-`powershell
-pytest tests\test_search.py -v
-`
+```powershell
+$env:PYTHONPATH = 'app'
+python -m unittest discover -s tests -p test_search.py -v
+```
+
+The combined integration report records the PostgreSQL and rebuilt-image test results. Substring matching prioritizes finding names within the brand or generic name. Leading-wildcard searches do not match the schema's prefix-index query shape. See the [database design](../database-design.md) for the indexing rationale.
+
+Marc and Codex fixed freshness configuration and malformed-input handling during final integration. See the [integration report](../final-application-integration.md) for the attribution and cloud limitations.

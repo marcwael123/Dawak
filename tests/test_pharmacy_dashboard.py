@@ -35,7 +35,7 @@ class PharmacyDashboardTests(ApplicationTestCase):
                 self.pharmacies[label] = connection.execute("""
                     INSERT INTO pharmacies (user_id, name, address, area, phone, status)
                     VALUES (%s, %s, 'Fixture address', 'Fixture area', 'DEMO', %s) RETURNING id
-                """, (self.users[label], f"Dashboard Pharmacy {label}", "approved" if label == "One" else "pending")).fetchone()["id"]
+                """, (self.users[label], f"Dashboard Pharmacy {label}", "approved")).fetchone()["id"]
             self.medications = []
             for brand in ("Fresh Fixture", "Stale Fixture", "Other Fixture"):
                 self.medications.append(connection.execute("""
@@ -84,7 +84,7 @@ class PharmacyDashboardTests(ApplicationTestCase):
             self.assertIn(expected, response.text)
         self.assertNotIn("99.00", response.text)
 
-    def test_empty_inventory_and_missing_pharmacy_are_safe(self):
+    def test_empty_inventory_for_an_approved_pharmacy(self):
         with self.app.app_context(), transaction() as connection:
             connection.execute("DELETE FROM inventory_listings WHERE pharmacy_id = %s", (self.pharmacies["Two"],))
         empty_response = self.client_as("Two").get("/pharmacy")
@@ -94,8 +94,7 @@ class PharmacyDashboardTests(ApplicationTestCase):
 
     def test_missing_pharmacy_record_is_safe(self):
         missing_response = self.client_as("No Profile").get("/pharmacy")
-        self.assertEqual(missing_response.status_code, 200)
-        self.assertIn("Pharmacy profile not found", missing_response.text)
+        self.assertEqual(missing_response.status_code, 401)
 
     def test_pharmacy_with_no_listings_cannot_see_another_pharmacy_inventory(self):
         with self.app.app_context(), transaction() as connection:
@@ -199,9 +198,11 @@ class PharmacyDashboardTests(ApplicationTestCase):
             "price": "1", "quantity_on_hand": "1",
         })
         self.assertEqual(wrong_role.status_code, 403)
+        before = self.query("SELECT count(*) AS total FROM inventory_listings")
         missing = self.client_as("No Profile").post("/pharmacy/inventory", data={
             "_csrf_token": "test-token", "medication_id": self.medications[2],
             "price": "1", "quantity_on_hand": "1",
         }, follow_redirects=True)
-        self.assertEqual(missing.status_code, 200)
-        self.assertIn("pharmacy profile or approved medication was not found", missing.text)
+        self.assertEqual(missing.status_code, 401)
+        self.assertIn("Sign in to view this page.", missing.text)
+        self.assertEqual(self.query("SELECT count(*) AS total FROM inventory_listings"), before)

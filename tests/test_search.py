@@ -66,10 +66,18 @@ class SearchFeatureTests(unittest.TestCase):
         main_sql, main_params = executed_queries[-1]
         self.assertIn("m.status = 'approved'", main_sql)
         self.assertIn("p.status = 'approved'", main_sql)
-        self.assertIn("48 hours", main_sql)
+        self.assertIn("make_interval(hours => %s)", main_sql)
+        self.assertEqual(executed_queries[0][1], (48,))
+        self.assertEqual(main_params[0], 48)
         self.assertIn("il.quantity_on_hand - il.quantity_reserved", main_sql)
         self.assertIn("%Augmentin%", main_params)
         self.assertIn("Nasr City", main_params)
+
+    def test_malformed_search_filters_return_bad_request(self):
+        with patch("search.routes.get_db") as database:
+            for field in ("q", "area"):
+                self.assertEqual(self.client.get("/search", query_string={field: chr(0)}).status_code, 400)
+            database.assert_not_called()
 
     def test_search_empty_state_when_no_matches(self):
         fake_db, _ = self._make_fake_db(areas=["Nasr City"], listings=[])

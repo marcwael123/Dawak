@@ -158,7 +158,7 @@ def _register(role):
                     (user["id"], pharmacy_name, address, area, pharmacy_phone),
                 ).fetchone()
                 if document:
-                    uploaded = documents.upload(document)
+                    uploaded = documents.upload(document, db)
                     db.execute(
                         """INSERT INTO pharmacy_documents
                            (pharmacy_id, document_type, s3_object_key, s3_version_id)

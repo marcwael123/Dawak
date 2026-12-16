@@ -1,4 +1,4 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 {% from 'components/ui.html' import empty_state %}
 
 {% block title %}Medication search{% endblock %}
@@ -77,7 +77,7 @@
       </tbody>
     </table>
   {% else %}
-    {{ empty_state('No matching medications found.', 'Try another medication name or area filter, or check back as pharmacies update stock within 48 hours.') }}
+    {{ empty_state('No matching medications found.', 'Try another medication name or area filter, or check back as pharmacies update stock within the configured ' ~ freshness_hours ~ '-hour window.') }}
   {% endif %}
 </div>
 {% endblock %}

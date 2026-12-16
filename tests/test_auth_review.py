@@ -51,7 +51,8 @@ class DocumentTests(ApplicationTestCase):
 
     def test_missing_adapter(self):
         del self.app.extensions["pharmacy_documents"]
-        with patch.dict(os.environ, {"S3_BUCKET_NAME": "synthetic"}), patch("auth.routes.transaction") as tx:
+        self.app.config["S3_BUCKET_NAME"] = "synthetic"
+        with patch("auth.routes.transaction") as tx:
             page = self.client.get(self.path)
             self.assertEqual(page.status_code, 503)
             self.assertNotIn('name="document"', page.text)
@@ -75,7 +76,8 @@ class DocumentTests(ApplicationTestCase):
         with patch("auth.routes.transaction") as tx, self.assertLogs(self.app.logger, "ERROR"):
             self.store.put_private.return_value = "v1\x00"
             self.assertEqual(self.submit().status_code, 503)
-            self.assertEqual(tx.return_value.__enter__.return_value.execute.call_count, 2)
+            statements = [call.args[0] for call in tx.return_value.__enter__.return_value.execute.call_args_list]
+            self.assertFalse(any("INSERT INTO pharmacy_documents" in sql for sql in statements))
 
     def test_commit_unknown_preserves_version_for_reconciliation(self):
         with patch("auth.routes.transaction") as tx, self.assertLogs(self.app.logger, "ERROR") as logs:

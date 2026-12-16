@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request
+from flask import Blueprint, abort, current_app, render_template, request
 
 from shared.db import get_db
 
@@ -15,6 +15,9 @@ def index():
     query_text = (request.args.get("q") or "").strip()
     area_filter = (request.args.get("area") or "").strip()
 
+    if any("\x00" in value for value in (query_text, area_filter)):
+        abort(400, description="Search filters contain invalid characters.")
+    freshness_hours = current_app.config["INVENTORY_FRESHNESS_HOURS"]
     db = get_db()
 
     areas_rows = db.execute(
@@ -25,12 +28,12 @@ def index():
         JOIN medications m ON m.id = il.medication_id
         WHERE p.status = 'approved'
           AND m.status = 'approved'
-          AND il.last_verified_at >= CURRENT_TIMESTAMP - INTERVAL '48 hours'
+          AND il.last_verified_at >= CURRENT_TIMESTAMP - make_interval(hours => %s)
           AND (il.quantity_on_hand - il.quantity_reserved) > 0
           AND p.area IS NOT NULL
           AND btrim(p.area) <> ''
         ORDER BY p.area ASC
-        """
+        """, (freshness_hours,)
     ).fetchall()
     areas = [row["area"] for row in areas_rows]
 
@@ -60,10 +63,10 @@ def index():
         JOIN pharmacies p ON p.id = il.pharmacy_id
         WHERE m.status = 'approved'
           AND p.status = 'approved'
-          AND il.last_verified_at >= CURRENT_TIMESTAMP - INTERVAL '48 hours'
+          AND il.last_verified_at >= CURRENT_TIMESTAMP - make_interval(hours => %s)
           AND (il.quantity_on_hand - il.quantity_reserved) > 0
     """
-    params = []
+    params = [freshness_hours]
 
     if query_text:
         pattern = f"%{query_text}%"
@@ -91,4 +94,5 @@ def index():
         areas=areas,
         query_text=query_text,
         area_filter=area_filter,
+        freshness_hours=freshness_hours,
     )

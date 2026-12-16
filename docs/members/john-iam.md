@@ -50,3 +50,5 @@ Suggested evidence folder is `docs/evidence/john/iam/`. Keep account identifiers
 - [EC2 instance roles](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html)
 
 Codex assisted with planning and drafting. John will perform and document the live tests during the shared lab.
+
+The integration adapter checks bucket versioning with `s3:GetBucketVersioning` before upload and uses a version-specific HEAD check during approval. Confirm those actions in the effective lab policy along with the originally listed grants. See the [integration report](../final-application-integration.md) for the exact-version reconciliation workflow.

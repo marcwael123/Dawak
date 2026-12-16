@@ -94,13 +94,15 @@ def transition(reservation_id, user_id, action, freshness_hours):
         """, (listing_id, user_id)).fetchone()
         if listing is None:
             raise NotFound()
+        if listing["pharmacy_status"] != "approved":
+            raise Conflict("Only approved pharmacies can manage reservations.")
         if reservation["status"] != expected:
             raise Conflict(f"Only {expected} reservations can be {next_status}.")
 
         quantity = reservation["quantity"]
         if action == "confirm":
-            if listing["pharmacy_status"] != "approved" or listing["medication_status"] != "approved":
-                raise Conflict("The pharmacy or medication is no longer approved. The reservation is still pending.")
+            if listing["medication_status"] != "approved":
+                raise Conflict("The medication is no longer approved. The reservation is still pending.")
             if listing["available"] < quantity:
                 raise Conflict("Insufficient available stock. The reservation is still pending.")
             updated = connection.execute("""

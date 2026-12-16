@@ -1,9 +1,14 @@
 {% extends 'base.html' %}
-{% from 'components/ui.html' import empty_state %}
+{% from 'components/ui.html' import link_button %}
 {% block title %}Administrator dashboard{% endblock %}
 {% block content %}
-  <div class="stack">
-    <h1>Administrator dashboard</h1>
-    {{ empty_state('Review tools are in development.', 'Pharmacy and medication requests will be reviewed here.') }}
-  </div>
+<section class="stack">
+  <h1>Administrator dashboard</h1>
+  <dl class="card">
+    {% for label, count in counts %}<dt>{{ label }}</dt><dd>{{ count }}</dd>{% endfor %}
+  </dl>
+  <div>{{ link_button('Pharmacy applications', url_for('.pharmacies')) }}
+       {{ link_button('Medication catalog', url_for('.medications')) }}
+       {{ link_button('Pending requests', url_for('.medications', status='pending')) }}</div>
+</section>
 {% endblock %}

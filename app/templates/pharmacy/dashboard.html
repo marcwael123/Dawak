@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% from 'components/ui.html' import empty_state, status, csrf_field, submit_button %}
+{% from 'components/catalog_fields.html' import catalog_fields %}
 {% block title %}Pharmacy dashboard{% endblock %}
 {% block content %}
   <div class="stack">
@@ -86,6 +87,14 @@
         {% else %}
           {{ empty_state('No inventory listings', 'Your inventory summary will appear here when listings are available.') }}
         {% endif %}
+      </section>
+      <section class="card stack">
+        <h2>Request a medication</h2>
+        <form method="post" action="{{ url_for('.request_medication') }}">
+          {{ csrf_field() }}
+          {{ catalog_fields(fields) }}
+          {{ submit_button('Submit medication request') }}
+        </form>
       </section>
     {% endif %}
   </div>

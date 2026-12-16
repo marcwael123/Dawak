@@ -1,5 +1,4 @@
 """Registration side of the proposed private storage interface."""
-import os
 from uuid import uuid4
 
 from flask import current_app, request
@@ -10,8 +9,9 @@ MAX_BYTES = 5 * 1024 * 1024
 
 
 def required():
-    bucket = current_app.config.get("S3_BUCKET_NAME", os.getenv("S3_BUCKET_NAME"))
-    return bool(bucket or "pharmacy_documents" in current_app.extensions)
+    bucket = current_app.config["S3_BUCKET_NAME"]
+    allow_fixture = current_app.testing and current_app.config.get("ALLOW_TEST_REGISTRATION_WITHOUT_DOCUMENT")
+    return bool(bucket or "pharmacy_documents" in current_app.extensions or not allow_fixture)
 
 
 def available():
@@ -35,9 +35,10 @@ def read_document(errors):
     return data
 
 
-def upload(data):
+def upload(data, db):
     store = current_app.extensions.get("pharmacy_documents")
     key = f"pharmacy-verification/{uuid4().hex}.pdf"
+    db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (key,))
     try:
         version = store.put_private(key, data)
         if (not isinstance(version, str) or version.strip().lower() in ("", "null")

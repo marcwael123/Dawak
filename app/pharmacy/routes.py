@@ -3,6 +3,8 @@ import re
 from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 from werkzeug.exceptions import Conflict, NotFound
 
+from shared import catalog
+
 from shared.security import get_current_user, role_required
 
 from . import service
@@ -16,8 +18,18 @@ bp = Blueprint("pharmacy", __name__)
 def dashboard():
     user_id = get_current_user()["id"]
     dashboard_data = service.dashboard_data(user_id, current_app.config["INVENTORY_FRESHNESS_HOURS"])
-    medications = service.approved_medications() if dashboard_data is not None else []
-    return render_template("pharmacy/dashboard.html", dashboard=dashboard_data, medications=medications)
+    if dashboard_data is None:
+        raise NotFound()
+    return render_template("pharmacy/dashboard.html", dashboard=dashboard_data,
+                           medications=service.approved_medications(), fields=catalog.FIELDS)
+
+
+@bp.post("/pharmacy/medication-requests")
+@role_required("pharmacy")
+def request_medication():
+    service.request_medication(get_current_user()["id"], catalog.values_from(request.form))
+    flash("Medication request submitted for administrator review.")
+    return redirect(url_for("pharmacy.dashboard"), code=303)
 
 
 def _inventory_values():

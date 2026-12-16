@@ -48,7 +48,13 @@ class LoginTests(ApplicationTestCase):
             "password": self.password if password is None else password, "role": "admin",
         })
 
-    def test_role_destinations_and_navigation(self):
+    @patch("pharmacy.routes.service.approved_medications", return_value=[])
+    @patch("pharmacy.routes.service.dashboard_data", return_value={
+        "pharmacy": {"name": "Demo pharmacy", "status": "approved"},
+        "listings": [], "total_listings": 0, "quantity_on_hand": 0,
+        "quantity_reserved": 0, "quantity_available": 0, "stale_listings": 0,
+    })
+    def test_role_destinations_and_navigation(self, dashboard, medications):
         for role, path, label in [("patient", "/search", "My reservations"),
                                   ("pharmacy", "/pharmacy", "Manage reservations"),
                                   ("admin", "/admin", "Admin dashboard")]:

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from 'components/ui.html' import submit_button, status as badge, empty_state %}
+{% block title %}Pharmacy applications{% endblock %}
+{% block content %}
+<section class="stack">
+  <h1>Pharmacy applications</h1>
+  <form method="get">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">All statuses</option>
+      {% for item in statuses %}<option value="{{ item }}"{% if item == status %} selected{% endif %}>{{ item|capitalize }}</option>{% endfor %}
+    </select>
+    {{ submit_button('Filter') }}
+  </form>
+  {% if rows %}
+    <ul>{% for row in rows %}
+      <li><a href="{{ url_for('.pharmacy', pharmacy_id=row.id) }}">{{ row.name }}</a>
+      · {{ row.area }} · {{ badge(row.status|capitalize) }}</li>
+    {% endfor %}</ul>
+  {% else %}{{ empty_state('No pharmacies found', 'Choose another status.') }}{% endif %}
+</section>
+{% endblock %}
