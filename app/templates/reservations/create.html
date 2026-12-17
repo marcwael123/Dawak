@@ -7,6 +7,9 @@
     <section class="card stack">
       <h2>{{ listing.medication }} {{ listing.strength }}</h2>
       <p>{{ listing.pharmacy }}</p>
+      {% if 'Fictional demo branch' in listing.pharmacy %}
+        <p class="notice">Demo reservation. The branch, price and stock are fictional.</p>
+      {% endif %}
       <p>Unit price {{ '{:,.2f}'.format(listing.price) }} · {{ listing.available }} available</p>
       {% if listing.fresh and listing.available > 0 %}
         <form method="post" action="{{ url_for('.create', listing_id=listing.id) }}">

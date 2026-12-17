@@ -36,6 +36,14 @@ def create_app(test_config=None):
     for blueprint in (search_bp, auth_bp, pharmacy_bp, admin_bp, reservations_bp):
         app.register_blueprint(blueprint)
 
+    if app.config["MCP_ENABLED"]:
+        from assistant_agent import ui
+        from assistant_api import bridge, issue_token
+
+        app.register_blueprint(ui)
+        app.register_blueprint(bridge)
+        app.cli.add_command(issue_token)
+
     @app.get("/health")
     def health():
         return jsonify(status="healthy", service="dawak")

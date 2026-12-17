@@ -1,5 +1,6 @@
 from flask import Blueprint, abort, current_app, render_template, request
 
+from shared.areas import normalize_area
 from shared.db import get_db
 
 bp = Blueprint("search", __name__)
@@ -13,7 +14,7 @@ def home():
 @bp.get("/search")
 def index():
     query_text = (request.args.get("q") or "").strip()
-    area_filter = (request.args.get("area") or "").strip()
+    area_filter = normalize_area(request.args.get("area") or "")
 
     if any("\x00" in value for value in (query_text, area_filter)):
         abort(400, description="Search filters contain invalid characters.")
@@ -37,6 +38,17 @@ def index():
     ).fetchall()
     areas = [row["area"] for row in areas_rows]
 
+    return render_template(
+        "search/index.html",
+        listings=search_listings(query_text, area_filter, freshness_hours),
+        areas=areas,
+        query_text=query_text,
+        area_filter=area_filter,
+        freshness_hours=freshness_hours,
+    )
+
+
+def search_listings(query_text, area_filter, freshness_hours, limit=None):
     sql = """
         SELECT
             il.id AS listing_id,
@@ -78,21 +90,13 @@ def index():
         """
         params.extend([pattern, pattern])
 
+    area_filter = normalize_area(area_filter)
     if area_filter:
         sql += " AND p.area = %s"
         params.append(area_filter)
 
     sql += """
-        ORDER BY il.last_verified_at DESC, m.brand_name ASC, p.name ASC
+        ORDER BY il.last_verified_at DESC, m.brand_name ASC, p.name ASC LIMIT %s
     """
 
-    listings = db.execute(sql, params).fetchall()
-
-    return render_template(
-        "search/index.html",
-        listings=listings,
-        areas=areas,
-        query_text=query_text,
-        area_filter=area_filter,
-        freshness_hours=freshness_hours,
-    )
+    return get_db().execute(sql, [*params, limit]).fetchall()

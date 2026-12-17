@@ -40,7 +40,7 @@ class SearchFeatureTests(unittest.TestCase):
             "country_of_origin": "UK",
             "pharmacy_id": 5,
             "pharmacy_name": "El Shifa Pharmacy",
-            "pharmacy_area": "Nasr City",
+            "pharmacy_area": "Nasr City, Cairo",
             "pharmacy_address": "10 Abbas El Akkad",
             "pharmacy_phone": "01000000000",
             "price": "250.00",
@@ -51,7 +51,7 @@ class SearchFeatureTests(unittest.TestCase):
             "updated_at": "2026-12-15 10:00:00+00",
         }
         fake_db, executed_queries = self._make_fake_db(
-            areas=["Nasr City", "Maadi"],
+            areas=["Nasr City, Cairo", "Maadi, Cairo"],
             listings=[sample_listing],
         )
 
@@ -71,7 +71,25 @@ class SearchFeatureTests(unittest.TestCase):
         self.assertEqual(main_params[0], 48)
         self.assertIn("il.quantity_on_hand - il.quantity_reserved", main_sql)
         self.assertIn("%Augmentin%", main_params)
-        self.assertIn("Nasr City", main_params)
+        self.assertIn("Nasr City, Cairo", main_params)
+        self.assertIn('value="Nasr City, Cairo" selected', response.text)
+
+    def test_shared_search_normalizes_known_area_aliases(self):
+        from search.routes import search_listings
+
+        fake_db, executed_queries = self._make_fake_db()
+        with patch("search.routes.get_db", return_value=fake_db):
+            for area, expected in (
+                ("maadi", "Maadi, Cairo"),
+                ("MAADI,Cairo", "Maadi, Cairo"),
+                ("Dokki", "Dokki, Giza"),
+                ("Nasr City", "Nasr City, Cairo"),
+                ("Maadi, Other City", "Maadi, Other City"),
+                ("Unknown District", "Unknown District"),
+            ):
+                with self.subTest(area=area):
+                    search_listings("Feverelle", area, 48, limit=10)
+                    self.assertEqual(executed_queries[-1][1], [48, "%Feverelle%", "%Feverelle%", expected, 10])
 
     def test_malformed_search_filters_return_bad_request(self):
         with patch("search.routes.get_db") as database:

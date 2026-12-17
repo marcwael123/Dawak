@@ -1,0 +1,7 @@
+**
+!mcp/
+!mcp/Dockerfile
+!mcp/requirements.txt
+!mcp/server.py
+!app/
+!app/agent_contract.py

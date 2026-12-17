@@ -4,6 +4,7 @@ from flask import Blueprint, current_app, flash, redirect, render_template, requ
 from psycopg import Error
 from werkzeug.exceptions import ServiceUnavailable
 
+from shared.areas import normalize_area
 from shared.db import get_db, transaction
 from shared.security import hash_password, login_required, sign_in, sign_out, verify_password
 
@@ -121,7 +122,7 @@ def _register(role):
     if role == "pharmacy":
         pharmacy_name = request.form.get("pharmacy_name", "").strip()
         address = request.form.get("address", "").strip()
-        area = request.form.get("area", "").strip()
+        area = normalize_area(request.form.get("area", ""))
         pharmacy_phone = request.form.get("pharmacy_phone", "").strip()
         for key, value, limit in [
             ("pharmacy_name", pharmacy_name, 150),
