@@ -59,3 +59,17 @@ The preview contained 24 approved branches and two pending branches, 420 fresh a
 A scratch PostgreSQL 16 database rejected missing opt-in and a missing password hash, seeded cleanly, and skipped the second run. Local HTTPS checks covered filtered Panadol search, notices, logins, CSRF, role and pharmacy ownership enforcement, pending creation, confirmation, rejection, completion and duplicate transitions. The search displayed all 368 eligible synthetic listings and hid all 112 ineligible listings. No Gemini requests were made for these checks.
 
 The rebuilt checkout passed all 88 automated regression tests and all three restricted-role workflow checks. The initial run with the older preview image had three agent test errors because its code predated the current test signature. The rebuild resolved that image mismatch.
+
+## Existing database area normalization
+
+Apply [normalize-pharmacy-areas.sql](../database/normalize-pharmacy-areas.sql) as the database owner before deploying the canonical search filters to an existing database. Confirm the connection targets the intended database, then run:
+
+```sh
+psql -X -v ON_ERROR_STOP=1 -d "$DAWAK_DATABASE" -f database/normalize-pharmacy-areas.sql
+```
+
+The transaction normalizes the three legacy names found in the preview to Maadi, Cairo; Nasr City, Cairo; and Dokki, Giza. It preserves unrecognized area names and touches only the pharmacy area field. A second run skips rows already normalized. New development seeds and pharmacy registrations use the canonical labels for these areas. Web search and MCP accept the previous short names as aliases.
+
+In the isolated preview the first run updated three rows and the second updated zero. HTTPS search showed one Maadi, Cairo option and all 34 eligible listings there, including Riverside Pharmacy and the synthetic demo branches. Authenticated MCP search returned the same canonical label for both Maadi spellings. No model call was needed.
+
+After area normalization, the final suite passed 89 automated tests and three restricted-role workflow checks.

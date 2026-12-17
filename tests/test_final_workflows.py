@@ -235,11 +235,11 @@ class FinalWorkflows(ApplicationTestCase):
             self.app.config["INVENTORY_FRESHNESS_HOURS"] = 1
             page = public.get("/search?q=Feverelle")
             self.assertNotIn(listing, page.text)
-            self.assertNotIn('value="Maadi"', page.text)
+            self.assertNotIn('value="Maadi, Cairo"', page.text)
             self.assertIn("within the configured 1-hour window", page.text)
             self.assertEqual(self.post(patient, listing, quantity=1).status_code, 409)
             self.app.config["INVENTORY_FRESHNESS_HOURS"] = 3
             page = public.get("/search?q=Feverelle")
             self.assertIn(listing, page.text)
-            self.assertIn('value="Maadi"', page.text)
+            self.assertIn('value="Maadi, Cairo"', page.text)
             self.assertEqual(self.post(patient, listing, quantity=1).status_code, 303)

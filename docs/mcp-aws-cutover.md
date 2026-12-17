@@ -76,6 +76,7 @@ After cutover run `sudo certbot renew --cert-name dawak-mcp-domain --dry-run --r
 next config --quiet
 test "$(next ps -q db)" = "$DB_BEFORE"
 core exec -T db sh -c 'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < "$NEXT/database/provision-mcp.sql"
+core exec -T db sh -c 'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < "$NEXT/database/normalize-pharmacy-areas.sql"
 next build web mcp
 next up -d --no-deps --wait web mcp nginx
 test "$(next ps -q db)" = "$DB_BEFORE"
@@ -86,7 +87,7 @@ test "$(curl -sS -o /dev/null -w '%{http_code}' "https://$DOMAIN/mcp")" = 401
 test "$(curl -sS -o /dev/null -w '%{http_code}' "https://$DOMAIN/internal/mcp/identity")" = 404
 ~~~
 
-Only the optional ledger migration applies to PostgreSQL. It sets bounded lock and statement timeouts and must run as the same approved operator on repeat deployments. If it times out or encounters an unexpected owner, stop and investigate the database identity and lock holders. Verify core login/search, authorized S3 retrieval with the normal approved process, and authenticated `initialize` and `tools/list` from Claude and Codex with a dedicated read-only synthetic patient credential. Do not run the local write smoke test against an existing production database.
+Apply both SQL scripts as the approved database operator. The optional ledger migration sets bounded lock and statement timeouts and checks ownership. The repeatable area migration changes only the three documented legacy pharmacy labels. Confirm the database identity before applying either script. If a migration fails, stop and investigate before deploying. Verify core login/search, authorized S3 retrieval with the normal approved process, and authenticated `initialize` and `tools/list` from Claude and Codex with a dedicated read-only synthetic patient credential. Do not run the local write smoke test against an existing production database.
 
 ## Rollback
 

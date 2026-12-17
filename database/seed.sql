@@ -14,9 +14,9 @@ INSERT INTO users (full_name, email, password_hash, phone, role) VALUES
 INSERT INTO pharmacies (user_id, name, address, area, phone, status)
 SELECT u.id, d.name, d.address, d.area, u.phone, d.status
 FROM (VALUES
-    ('riverside', 'Riverside Pharmacy', 'Demo Site 1, River Lane', 'Maadi', 'approved'),
-    ('cedar', 'Cedar Pharmacy', 'Demo Site 2, Cedar Lane', 'Dokki', 'pending'),
-    ('lotus', 'Lotus Pharmacy', 'Demo Site 3, Lotus Lane', 'Nasr City', 'suspended')
+    ('riverside', 'Riverside Pharmacy', 'Demo Site 1, River Lane', 'Maadi, Cairo', 'approved'),
+    ('cedar', 'Cedar Pharmacy', 'Demo Site 2, Cedar Lane', 'Dokki, Giza', 'pending'),
+    ('lotus', 'Lotus Pharmacy', 'Demo Site 3, Lotus Lane', 'Nasr City, Cairo', 'suspended')
 ) AS d (account, name, address, area, status)
 JOIN users u ON u.email = d.account || '@dawak.example';
 
