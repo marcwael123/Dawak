@@ -4,10 +4,10 @@
 {% block content %}
 <section class="stack">
   <h1>Administrator dashboard</h1>
-  <dl class="card">
-    {% for label, count in counts %}<dt>{{ label }}</dt><dd>{{ count }}</dd>{% endfor %}
+  <dl class="card summary-grid">
+    {% for label, count in counts %}<div><dt>{{ label }}</dt><dd class="stat">{{ count }}</dd></div>{% endfor %}
   </dl>
-  <div>{{ link_button('Pharmacy applications', url_for('.pharmacies')) }}
+  <div class="actions">{{ link_button('Pharmacy applications', url_for('.pharmacies')) }}
        {{ link_button('Medication catalog', url_for('.medications')) }}
        {{ link_button('Pending requests', url_for('.medications', status='pending')) }}</div>
 </section>

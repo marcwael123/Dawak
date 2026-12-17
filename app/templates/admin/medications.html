@@ -5,7 +5,7 @@
 <section class="stack">
   <h1>Medication catalog</h1>
   <div>{{ link_button('Add approved medication', url_for('.add_medication')) }}</div>
-  <form method="get">
+  <form method="get" class="card stack filter-card">
     {{ search_field('q', 'Brand or generic name', term) }}
     <label for="status">Status</label>
     <select id="status" name="status">
@@ -15,7 +15,7 @@
     {{ submit_button('Filter') }}
   </form>
   {% if rows %}
-    <ul>{% for row in rows %}
+    <ul class="record-list">{% for row in rows %}
       <li><a href="{{ url_for('.medication', medication_id=row.id) }}">{{ row.brand_name }} {{ row.strength }}</a>
       · {{ row.status|capitalize }}{% if row.requester %} · Requested by {{ row.requester }}{% endif %}</li>
     {% endfor %}</ul>

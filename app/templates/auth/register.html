@@ -1,9 +1,11 @@
 {% extends 'base.html' %}
+{% from 'components/brand.html' import logo %}
 {% from 'components/ui.html' import csrf_field, submit_button %}
 {% set heading = 'Register a pharmacy' if pharmacy else 'Create patient account' %}
 {% block title %}{{ heading }}{% endblock %}
 {% block content %}
-  <section class="card stack" style="max-width: 32rem; margin-inline: auto">
+  <section class="card auth-card stack">
+    {{ logo("auth-logo") }}
     <h1>{{ heading }}</h1>
     {% if storage_unavailable %}
       <p class="notice notice-error" role="alert">Pharmacy document storage is unavailable. Please try again later.</p>

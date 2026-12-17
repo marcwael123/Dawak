@@ -1,6 +1,7 @@
 """Source-level tests and opt-in PostgreSQL checks for the shared Flask app."""
 
 import os
+import re
 import secrets
 import unittest
 from unittest.mock import Mock, patch
@@ -47,15 +48,17 @@ class ApplicationTests(ApplicationTestCase):
         self.assertEqual({path: routes[path] for path in expected}, expected)
 
     def test_public_pages_use_shared_layout(self):
-        for path, heading in (("/", "Medication availability"), ("/search", "Medication search"),
+        for path, heading in (("/", "Find your medication closer to home."), ("/search", "Medication search"),
                               ("/login", "Sign in")):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)
-                self.assertIn(f"<h1>{heading}</h1>", response.text)
+                self.assertRegex(response.text, rf"<h1(?:\s[^>]*)?>{re.escape(heading)}</h1>")
                 self.assertIn('aria-label="Main navigation"', response.text)
                 self.assertIn("CSE363 Cloud Computing", response.text)
                 self.assertIn("/static/css/style.css", response.text)
+                self.assertIn("/static/brand/dawak-logo.webp", response.text)
+                self.assertIn("/static/brand/favicon.png", response.text)
 
     def test_health_and_static_work_without_database(self):
         with patch("shared.db.psycopg.connect", side_effect=AssertionError("Unexpected connection")):
@@ -65,7 +68,13 @@ class ApplicationTests(ApplicationTestCase):
             with self.client.get("/static/css/style.css") as css:
                 self.assertEqual(css.status_code, 200)
                 self.assertEqual(css.mimetype, "text/css")
-                self.assertIn("--teal", css.text)
+                self.assertIn("--primary: #5425a5", css.text)
+            for filename, mimetype in (("dawak-logo.webp", "image/webp"),
+                                       ("dawak-symbol.webp", "image/webp"),
+                                       ("favicon.png", "image/png")):
+                with self.client.get(f"/static/brand/{filename}") as asset:
+                    self.assertEqual(asset.status_code, 200)
+                    self.assertEqual(asset.mimetype, mimetype)
 
     def test_protected_pages_require_database_role(self):
         pages = {"/pharmacy": "pharmacy", "/admin": "admin"}

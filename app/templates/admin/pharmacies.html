@@ -4,7 +4,7 @@
 {% block content %}
 <section class="stack">
   <h1>Pharmacy applications</h1>
-  <form method="get">
+  <form method="get" class="card stack filter-card">
     <label for="status">Status</label>
     <select id="status" name="status">
       <option value="">All statuses</option>
@@ -13,7 +13,7 @@
     {{ submit_button('Filter') }}
   </form>
   {% if rows %}
-    <ul>{% for row in rows %}
+    <ul class="record-list">{% for row in rows %}
       <li><a href="{{ url_for('.pharmacy', pharmacy_id=row.id) }}">{{ row.name }}</a>
       · {{ row.area }} · {{ badge(row.status|capitalize) }}</li>
     {% endfor %}</ul>

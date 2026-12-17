@@ -1,3 +1,7 @@
+{% from 'components/brand.html' import logo %}
 <footer class="site-footer">
-  <div class="container">Dawak · CSE363 Cloud Computing</div>
+  <div class="container footer-inner">
+    <a class="footer-brand" href="{{ url_for('search.home') }}" aria-label="Dawak home">{{ logo(alt='') }}</a>
+    <span>CSE363 Cloud Computing</span>
+  </div>
 </footer>
