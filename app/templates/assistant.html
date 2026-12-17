@@ -5,6 +5,7 @@
 <section class="stack">
   <h1>Medication assistant</h1>
   <p>Ask Dawak to find a medication, check stock, or prepare a reservation for your approval.</p>
+  <p>Listings marked “Fictional demo branch” use synthetic prices and stock and do not indicate real availability or affiliation.</p>
   {% if configured %}
     <p>The configured model receives your request and tool results. Keep sensitive personal information out of your request.</p>
     <form method="post" action="{{ url_for('assistant.index') }}" class="card stack">

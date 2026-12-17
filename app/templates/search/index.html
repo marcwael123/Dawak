@@ -41,6 +41,13 @@
 
   {% if listings %}
     <p>Results found: {{ listings|length }}</p>
+    {% set demo = namespace(shown=false) %}
+    {% for item in listings if 'Fictional demo branch' in item.pharmacy_name %}
+      {% if not demo.shown %}
+        <p class="notice">Fictional demo branches have synthetic prices and stock. These listings do not indicate real availability or affiliation.</p>
+        {% set demo.shown = true %}
+      {% endif %}
+    {% endfor %}
     <div class="table-scroll" role="region" aria-label="Medication search results" tabindex="0">
     <table>
       <thead>
