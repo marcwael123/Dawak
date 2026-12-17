@@ -31,3 +31,8 @@ uploads/
 Thumbs.db
 # Local database test storage
 pgdata-test*/
+# Local production testing
+/local-tls/
+/local-acme/
+/pgdata-test-production/
+/compose.local.yaml

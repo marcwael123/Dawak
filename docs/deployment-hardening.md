@@ -1,8 +1,8 @@
 # Dawak deployment hardening
 
-Application hardening is complete. Public deployment remains pending Marc's Docker and EC2 changes, HTTPS approval and issuance, and live EBS, IAM, and S3 verification.
+Application hardening is complete. The production-deployment worktree has a verified [local Docker implementation](production-local.md). Public deployment remains pending EC2 changes, HTTPS approval and issuance, and live EBS, IAM and S3 verification. Follow the [EC2 deployment runbook](ec2-deployment-runbook.md) for the active configuration and cloud procedures.
 
-Baseline: `origin/develop` at `9d0c913f00108d289dc2e1fa92a2b0fb53b5af36`. The deployment-hardening changes retain the existing six tables. The [Docker and Nginx patch](deployment-proposals.patch) is a proposal for Marc. The repository's active deployment files still use their existing configuration.
+The hardening review started from `origin/develop` at `9d0c913f00108d289dc2e1fa92a2b0fb53b5af36` and retained the existing six tables. The [Docker and Nginx patch](deployment-proposals.patch) preserves the original proposal. On the production-deployment branch, use the active Compose and Nginx files and the steps in the EC2 runbook.
 
 ## Application and database configuration
 
@@ -80,7 +80,7 @@ Verify the actual `mountpoint` binary path. Reload systemd and activate the chan
 
 Use a publicly trusted Let's Encrypt certificate for the current EC2 IPv4 if port 443 and ACME validation on port 80 are permitted. No domain or paid AWS service is needed. IP certificates last 160 hours. Recheck the IP after stop/start and update the certificate, fixed redirect host, and trusted-host configuration if it changes. A team-trusted local CA through SSH is a private fallback if public 443 is unavailable. A temporary tunnel is suitable only for an explicitly approved synthetic-data demonstration. Issuance and cloud network changes remain pending. [Let's Encrypt IP certificate and Certbot guidance](https://letsencrypt.org/2026/03/11/shorter-certs-certbot/)
 
-After approval, verify Certbot 5.4 or newer, set `DAWAK_PUBLIC_HOST` to the current public IPv4, and substitute the same literal IPv4 for both `PUBLIC_IPV4` tokens in the proposal. Before starting Nginx, when the validation port is free, Marc can issue a certificate with:
+After approval, verify Certbot 5.4 or newer and set `DAWAK_PUBLIC_HOST` to the current public IPv4. The active Compose configuration renders that value through the official Nginx template entrypoint. Before starting Nginx, when the validation port is free, Marc can issue a certificate with:
 
 ```sh
 sudo certbot certonly --standalone --preferred-profile shortlived --ip-address "$DAWAK_PUBLIC_HOST"
