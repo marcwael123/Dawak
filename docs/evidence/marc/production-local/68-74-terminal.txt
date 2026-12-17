@@ -1,0 +1,51 @@
+Dawak production deployment follow-up — 17 December 2026
+Selected sanitized terminal evidence. No screenshots or live AWS output.
+
+Step 68 — fresh schema, runtime authentication and administrator bootstrap
+Project dawak-fresh68, project-owned fresh-data volume, isolated bridge 172.29.73.0/24.
+Checked the subnet against Docker and Windows routes and checked loopback ports 8083 and 8444.
+Compose config --quiet, then up -d --wait db. Six public tables; dawak_app absent.
+Applied database/provision-runtime.sql with psql ON_ERROR_STOP, assigned the generated test
+password through the in-container psql prompt, then built and started web.
+Correct runtime TCP password accepted; wrong password rejected. DDL, CREATE ROLE, DELETE
+and administrator INSERT denied. No operator environment settings in web. /ready 200.
+Operator bootstrap through Flask's CLI runner passed. Repeated and runtime bootstrap refused.
+
+Step 69 — Nginx template, TLS and security
+Started Nginx with Compose; nginx -t passed. HTTP 308; verified HTTPS /ready 200.
+TLS 1.2 HTTP 200; TLS 1.3 negotiated. Checked security headers, hostile Host 400, spoofed
+forwarding neutralization, CSRF rejection, synthetic registration/login and secure cookie flags.
+Port inspection showed only Nginx published: 127.0.0.1:8083 and 127.0.0.1:8444.
+An initial diagnostic did not invoke the entrypoint rendering path. Retest using nginx -T
+directly proved production env substitution and preserved $request_uri, $uri, $host and $scheme.
+
+Step 70 — changed web IP with the same running Nginx
+Ran Compose up -d --no-deps web with a changed test-only IP in the override.
+curl: (28) Operation timed out after 5002 milliseconds with 0 bytes received
+Web IP 172.29.73.20 -> 172.29.73.21, HTTPS ready recovered after 8.7s including Compose recreation.
+Nginx ID, start time and restart count unchanged. No reload was issued.
+
+Step 71 — database outage, recovery and persistence
+Stopped only the fresh project db. HTTPS /health 200; HTTPS /ready 503.
+Started db manually. Recreated it with Compose up -d --no-deps --force-recreate --wait db.
+DB container ID changed; persistent synthetic admin count 1; HTTPS /ready 200.
+
+Step 72 — rebuilt image and test rerun
+pwsh -NoProfile -File scripts/test-production-local.ps1 -Image dawak-web:fresh68
+Ran 77 tests in 9.892s — OK, zero skips.
+Ran 3 restricted-role workflows in 1.317s — OK, with simulated document storage.
+Compose v5.7.0; Gunicorn 27.0.1.
+PostgreSQL 16.16 / postgres:16-alpine: sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+App / dawak-web:fresh68: sha256:6e5e36017d1294ce94ff07e17ca9ad4f953c0e404e09da99c6fa7c69d95446d9
+Nginx 1.31.10 / nginx:1.31.10-alpine: sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+
+Step 73 — AWS verifier offline smoke and negative tests
+bash -n and 22 fake AWS CLI scenarios ran with container networking disabled.
+Default/custom size passed. Each mismatched setting failed. CLI failure and invalid input
+returned nonzero. The first test caught a stray CR in the final comparison; LF conversion
+fixed the issue and the complete set then passed. No cloud command executed.
+
+Step 74 — preservation and cleanup
+Container IDs, start times, restart counts and mounts for dawak, dawak-lab and
+dawak-production-local matched their pre-test snapshots. The fresh Compose project, its
+network and its disposable volume were removed. The credential scan and git diff --check passed.
