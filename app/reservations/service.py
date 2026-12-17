@@ -15,7 +15,7 @@ def get_listing(listing_id, freshness_hours):
     """, (freshness_hours, listing_id)).fetchone()
 
 
-def patient_reservations(patient_id):
+def patient_reservations(patient_id, limit=None):
     return get_db().execute("""
         SELECT r.id, r.quantity, r.unit_price, r.quantity * r.unit_price AS total,
                r.created_at, r.status, m.brand_name AS medication, m.strength,
@@ -25,8 +25,8 @@ def patient_reservations(patient_id):
         JOIN medications m ON m.id = i.medication_id
         JOIN pharmacies p ON p.id = i.pharmacy_id
         WHERE r.patient_id = %s
-        ORDER BY r.created_at DESC, r.id DESC
-    """, (patient_id,)).fetchall()
+        ORDER BY r.created_at DESC, r.id DESC LIMIT %s
+    """, (patient_id, limit)).fetchall()
 
 
 def pharmacy_reservations(user_id):
@@ -44,7 +44,7 @@ def pharmacy_reservations(user_id):
     """, (user_id,)).fetchall()
 
 
-def create_pending(patient_id, listing_id, quantity, freshness_hours):
+def create_pending(patient_id, listing_id, quantity, freshness_hours, expected_price=None):
     # One statement reads the current price and inserts the reservation.
     return get_db().execute("""
         INSERT INTO reservations (patient_id, inventory_listing_id, quantity, unit_price)
@@ -55,8 +55,9 @@ def create_pending(patient_id, listing_id, quantity, freshness_hours):
         WHERE i.id = %s AND m.status = 'approved' AND p.status = 'approved'
           AND i.last_verified_at >= CURRENT_TIMESTAMP - make_interval(hours => %s)
           AND i.quantity_on_hand - i.quantity_reserved >= %s
+          AND (%s::numeric IS NULL OR i.price = %s::numeric)
         RETURNING id
-    """, (patient_id, quantity, listing_id, freshness_hours, quantity)).fetchone()
+    """, (patient_id, quantity, listing_id, freshness_hours, quantity, expected_price, expected_price)).fetchone()
 
 
 def transition(reservation_id, user_id, action, freshness_hours):

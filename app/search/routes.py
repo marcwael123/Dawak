@@ -37,6 +37,17 @@ def index():
     ).fetchall()
     areas = [row["area"] for row in areas_rows]
 
+    return render_template(
+        "search/index.html",
+        listings=search_listings(query_text, area_filter, freshness_hours),
+        areas=areas,
+        query_text=query_text,
+        area_filter=area_filter,
+        freshness_hours=freshness_hours,
+    )
+
+
+def search_listings(query_text, area_filter, freshness_hours, limit=None):
     sql = """
         SELECT
             il.id AS listing_id,
@@ -83,16 +94,7 @@ def index():
         params.append(area_filter)
 
     sql += """
-        ORDER BY il.last_verified_at DESC, m.brand_name ASC, p.name ASC
+        ORDER BY il.last_verified_at DESC, m.brand_name ASC, p.name ASC LIMIT %s
     """
 
-    listings = db.execute(sql, params).fetchall()
-
-    return render_template(
-        "search/index.html",
-        listings=listings,
-        areas=areas,
-        query_text=query_text,
-        area_filter=area_filter,
-        freshness_hours=freshness_hours,
-    )
+    return get_db().execute(sql, [*params, limit]).fetchall()

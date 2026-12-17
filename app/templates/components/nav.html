@@ -6,6 +6,9 @@
     <ul class="nav-links">
       <li><a href="{{ url_for('search.index') }}"{% if request.endpoint == 'search.index' %} aria-current="page"{% endif %}>{{ icon('search') }}<span>Medication search</span></a></li>
       {% if user %}
+        {% if user.role == 'patient' and config.MCP_ENABLED %}
+          <li><a href="{{ url_for('assistant.index') }}">Medication assistant</a></li>
+        {% endif %}
         {% if not workspace %}{{ role_links(user.role) }}{% endif %}
         <li>
           <form method="post" action="{{ url_for('auth.logout') }}">

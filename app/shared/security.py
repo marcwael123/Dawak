@@ -67,6 +67,9 @@ def csrf_token():
 
 
 def protect_csrf():
+    # This private API authenticates every request with a bearer and ignores session cookies.
+    if request.blueprint == "mcp_bridge":
+        return
     if request.method in {"GET", "HEAD", "OPTIONS"}:
         return
     expected = session.get("_csrf_token")

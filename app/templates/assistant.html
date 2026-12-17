@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% from 'components/ui.html' import csrf_field, submit_button %}
+{% block title %}Medication assistant{% endblock %}
+{% block content %}
+<section class="stack">
+  <h1>Medication assistant</h1>
+  <p>Ask Dawak to find a medication, check stock, or prepare a reservation for your approval.</p>
+  {% if configured %}
+    <p>The configured model receives your request and tool results. Keep sensitive personal information out of your request.</p>
+    <form method="post" action="{{ url_for('assistant.index') }}" class="card stack">
+      {{ csrf_field() }}
+      <label for="question">What would you like to find?</label>
+      <textarea id="question" name="question" rows="3" maxlength="800" required></textarea>
+      <label for="prepare-quantity">Reservation quantity (optional)</label>
+      <input id="prepare-quantity" name="prepare_quantity" type="number" min="1" max="2147483647"
+             aria-describedby="prepare-help">
+      <p id="prepare-help">Enter a quantity to prepare a confirmation for one verified listing. Leave blank for a search.</p>
+      {{ submit_button('Ask assistant') }}
+    </form>
+  {% elif not message %}
+    <p class="notice">No model is configured. You can still search and reserve manually.</p>
+  {% endif %}
+  {% if message %}<p class="card" role="status">{{ message }}</p>{% endif %}
+  {% if read_only %}<p>No reservation was created by this request.</p>{% endif %}
+  {% if steps %}
+    <section class="card"><h2>Tool activity</h2><ol>{% for step in steps %}<li>{{ step }}</li>{% endfor %}</ol></section>
+  {% endif %}
+  {% if proposal %}
+    <form method="post" action="{{ url_for('assistant.confirm') }}" class="card stack">
+      {{ csrf_field() }}
+      <input type="hidden" name="proposal" value="{{ proposal }}">
+      {% if detail %}
+        <h2>Confirm reservation</h2>
+        <p>{{ quantity }} × {{ detail.medication }} {{ detail.strength }} from {{ detail.pharmacy }} at {{ detail.price }} per unit.</p>
+      {% endif %}
+      {{ submit_button('Confirm reservation') }}
+    </form>
+  {% endif %}
+  <a href="{{ url_for('search.index') }}">Medication search</a>
+</section>
+{% endblock %}
