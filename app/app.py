@@ -1,3 +1,5 @@
+import mimetypes
+
 from flask import Flask, jsonify, render_template
 from werkzeug.exceptions import SecurityError
 
@@ -12,6 +14,7 @@ from shared.admin_bootstrap import bootstrap_admin
 
 
 def create_app(test_config=None):
+    mimetypes.add_type("image/webp", ".webp")
     app = Flask(__name__)
     app.config.from_mapping(load_config())
     if test_config is not None:

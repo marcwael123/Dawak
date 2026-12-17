@@ -1,9 +1,31 @@
 {% extends 'base.html' %}
-{% from 'components/ui.html' import link_button %}
+{% from 'components/brand.html' import logo, icon %}
 {% block content %}
-  <section class="hero stack">
-    <h1>Medication availability</h1>
-    <p>Dawak is being developed to help patients find medications at local pharmacies.</p>
-    <div>{{ link_button('Medication search', url_for('search.index')) }}</div>
+  <section class="hero" aria-labelledby="home-heading">
+    <div class="hero-content">
+      <h1 id="home-heading">Find your medication closer to home.</h1>
+      <p>Search current stock at approved pharmacies, compare availability, and request a reservation for pickup.</p>
+      <form class="hero-search" method="get" action="{{ url_for('search.index') }}" role="search">
+        <label for="home-query" class="visually-hidden">Medication name</label>
+        {{ icon('search') }}
+        <input id="home-query" name="q" type="search" placeholder="Medication name">
+        <button class="button" type="submit">Search {{ icon('arrow') }}</button>
+      </form>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <span class="orbit orbit-wide"></span>
+      <span class="orbit orbit-inner"></span>
+      {{ logo('hero-symbol', symbol=true, alt='') }}
+      <span class="hero-dot"></span>
+      <span class="hero-spark">+</span>
+    </div>
+  </section>
+  <section class="steps" aria-labelledby="steps-heading">
+    <h2 id="steps-heading">From search to pickup</h2>
+    <div class="step-grid">
+      <div class="card step">{{ icon('search') }}<div><h3>Find a medication</h3><p>Look up a brand or active ingredient.</p></div></div>
+      <div class="card step">{{ icon('pin') }}<div><h3>Compare pharmacies</h3><p>Check the location, price, and available quantity.</p></div></div>
+      <div class="card step">{{ icon('calendar') }}<div><h3>Request a reservation</h3><p>Check your reservation status before pickup.</p></div></div>
+    </div>
   </section>
 {% endblock %}

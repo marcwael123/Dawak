@@ -1,0 +1,19 @@
+{% macro logo(class_name='', symbol=false, alt='Dawak') -%}
+  {% if symbol %}
+    <img class="brand-image {{ class_name }}" src="{{ url_for('static', filename='brand/dawak-symbol.webp') }}" width="217" height="200" alt="{{ alt }}">
+  {% else %}
+    <img class="brand-image {{ class_name }}" src="{{ url_for('static', filename='brand/dawak-logo.webp') }}" width="820" height="229" alt="{{ alt }}">
+  {% endif %}
+{%- endmacro %}
+
+{% macro icon(name) -%}
+  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    {% if name == 'search' %}<circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4 4"/>
+    {% elif name == 'arrow' %}<path d="M4 12h15m-6-6 6 6-6 6"/>
+    {% elif name == 'calendar' %}<rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4m9-4v4m-13 3.5h17m-12 4 2.3 2.1 4.7-4.6"/>
+    {% elif name == 'grid' %}<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><rect x="14" y="14" width="6.5" height="6.5" rx="1"/>
+    {% elif name == 'pin' %}<path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>
+    {% elif name == 'shield' %}<path d="m12 3 7 3v5c0 4.4-3 7.6-7 10-4-2.4-7-5.6-7-10V6Z"/><path d="m9 12 2 2 4-4"/>
+    {% endif %}
+  </svg>
+{%- endmacro %}

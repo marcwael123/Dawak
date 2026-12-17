@@ -1,0 +1,16 @@
+{% from 'components/brand.html' import icon %}
+{% macro item(label, endpoint, symbol) -%}
+  <li><a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ icon(symbol) }}<span>{{ label }}</span></a></li>
+{%- endmacro %}
+{% macro role_links(role) -%}
+  {% if role == 'patient' %}
+    {{ item('My reservations', 'reservations.index', 'calendar') }}
+  {% elif role == 'pharmacy' %}
+    {{ item('Dashboard', 'pharmacy.dashboard', 'grid') }}
+    {{ item('Manage reservations', 'reservations.manage', 'calendar') }}
+  {% elif role == 'admin' %}
+    {{ item('Admin dashboard', 'admin.dashboard', 'grid') }}
+    {{ item('Pharmacy applications', 'admin.pharmacies', 'shield') }}
+    {{ item('Medication catalog', 'admin.medications', 'search') }}
+  {% endif %}
+{%- endmacro %}
