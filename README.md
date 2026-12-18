@@ -53,7 +53,7 @@ For optional setup and troubleshooting, see [Gemini and MCP](docs/mcp-agent.md).
 
 ## Known limitations
 
-Dawak runs on one EC2 instance. Inventory is entered manually and becomes ineligible after 48 hours without verification. The lab limits IAM changes and public availability. MCP bearer tokens expire and have no individual revocation list. Tool responses carry numeric prices without an explicit currency field. The [demonstration guide](docs/submission/demo-and-submission.md) links the recorded evidence while the final video is pending.
+Dawak runs on one EC2 instance. Inventory is entered manually and becomes ineligible after 48 hours without verification. The lab limits IAM changes and public availability. MCP bearer tokens expire and have no individual revocation list. Tool responses carry numeric prices without an explicit currency field. The [MCP verification and demo guide](docs/mcp-agent.md#grading-and-demo) describes the optional demonstration.
 
 ## Team and submission
 
@@ -64,5 +64,5 @@ The instructor approved the five-member team, as confirmed by the team. The [con
 | Core technical report | [PDF](docs/submission/reports/dawak-core.pdf) · [Editable DOCX](docs/submission/reports/dawak-core.docx) |
 | MCP bonus report | [PDF](docs/submission/reports/dawak-mcp.pdf) · [Editable DOCX](docs/submission/reports/dawak-mcp.docx) |
 | Requirements and evidence | [Evidence index](docs/submission/evidence-index.md) · [Coverage matrix](docs/cse363-coverage.md) |
-| Demonstration and handoff | [Core demonstration, bonus video, Sunday discussion and submission checklist](docs/submission/demo-and-submission.md) |
+| Demonstration and handoff | [Core acceptance evidence](docs/submission/evidence-index.md#core-requirements-and-acceptance) · [Optional MCP demo guide](docs/mcp-agent.md#grading-and-demo) |
 | Implementation reference | [Application foundation](docs/application-foundation.md) · [Database design](docs/database-design.md) · [Integration results](docs/final-application-integration.md) |
