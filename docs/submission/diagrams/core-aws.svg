@@ -30,9 +30,9 @@
 <text x="971" y="679.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">EBS-backed data</text>
 <polyline points="1103,595 1103,642" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
 <rect x="335" y="801" width="1000" height="112" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
-<text x="353" y="838.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">Private subnet</text>
+<text x="353" y="838.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">Private subnet 10.0.2.0/24</text>
 <text x="353" y="874.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">Reserved tier. No application containers.</text>
-<text x="353" y="901.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">Effective route-table artifact pending.</text>
+<text x="353" y="901.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">10.0.0.0/16 local only. No IGW or NAT default route.</text>
 <rect x="38" y="321" width="244" height="116" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
 <text x="56" y="358.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">Public clients</text>
 <text x="56" y="394.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">HTTPS on 443</text>

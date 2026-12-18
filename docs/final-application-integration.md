@@ -10,7 +10,7 @@ The integration keeps the existing Flask Blueprints and PostgreSQL schema. Publi
 | Nadim Sherif | Public medication search, area filtering, and reservation links | Bound the shared freshness setting and validated malformed input. Added PostgreSQL coverage for configuration consistency. |
 | Philopater Helmy | Pharmacy dashboard, inventory management, and row-locking stock checks | Added approval checks in write transactions and pending medication requests. Updated authorization and concurrency tests. |
 | Marc Wael | Application foundation, reservations, Docker integration, and team integration | Coordinated the integration and updated the reservation regression to reflect session revocation. |
-| Abdelrahman's assigned scope | Admin dashboard and S3 application integration | Marc and Codex completed the unfinished application work during this integration. Abdelrahman still owns live S3 provisioning, versioning, access, and workflow evidence. |
+| Abdelrahman's assigned scope | Admin dashboard and S3 application integration | Marc and Codex completed the unfinished application work during this integration. Abdelrahman was assigned the live S3 workstream. Marc confirmed S3 implementation and verification were shared team contributions. The available cloud artifacts support the team result without assigning individual command execution. |
 
 Codex assisted with implementation, tests, documentation, and integration. Existing contributor commits retain their original authors. The integration does not attribute the newly implemented Admin or storage code to Abdelrahman.
 
