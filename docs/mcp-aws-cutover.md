@@ -31,6 +31,8 @@ Keep the backup restricted and validate restoration in a separate database befor
 
 ## Domain and renewal
 
+Recorded AWS evidence on 18 December 2026 shows successful DNS-01 simulated renewal for `dawak-mcp-domain` and invocation of `dawak-mcp-domain.sh` and `dawak-tls.sh`. A later scheduler run reported that the certificate was not yet due. The dry-run does not establish actual production renewal, individual hook exit status or an independently observed Nginx reload. [Renewal log excerpt](submission/evidence/E29-dns01-simulation-and-deploy-hooks.png)
+
 Create a DNS A record for `$DOMAIN` pointing directly to `23.23.97.161`. Verify it externally, and remove an incorrect AAAA record if one exists. Use an automated DNS-01 plugin appropriate for the approved DNS provider. The concrete example below is for a zone already managed in Cloudflare with the Certbot plugin installed. It uses a root-only zone-scoped token at `/root/.secrets/certbot/dawak-dns.ini`. If no approved automation provider is available, treat domain renewal as a deployment blocker. [Certbot DNS plugin](https://certbot-dns-cloudflare.readthedocs.io/en/stable/) · [ACME challenges](https://letsencrypt.org/docs/challenge-types/)
 
 ~~~bash

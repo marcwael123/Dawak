@@ -1,27 +1,16 @@
 # CSE363 requirements and acceptance matrix
 
-Source: the official nine-page course handout **CSE363_Cloud_Computing_Project_Updated (1).pdf**, available in Marc's course folder. Requirements and tests below follow sections 5 and 8. The [local report](production-local.md) records the evidence from 17 December 2026 and the [EC2 runbook](ec2-deployment-runbook.md) gives procedures for pending cloud tests.
+The authoritative core handout is the nine-page AIU CSE363 Cloud Computing Project brief. Its six lead areas are covered by five students under instructor approval confirmed by the team. See the [contribution record](submission/contributions.md) and [evidence register](submission/evidence-index.md) for dated environments, expected and observed outcomes, and original screenshot references.
 
-| Requirement | Current evidence | Remaining acceptance work |
+| Scope | Assessment | Main open item |
 | --- | --- | --- |
-| R1 · EC2 | Marc reported that the Linux instance is running with 3/3 status checks. Deployment steps are prepared. | Verify the instance and bootstrap from the authorized lab, expose approved endpoint, execute T1. |
-| R2 · VPC | Marc reported completing network setup. Local Compose bridge and service isolation verified. | Verify actual public/private route tables, IGW and security group. Record one allowed and two blocked paths. |
-| R3 · IAM | Workload/operator permission matrix prepared. Local SQL runtime denials verified. | Verify `LabInstanceProfile`, IMDSv2 and live IAM allow/deny behavior. |
-| R4 · EBS | Local bind-mount persistence demonstrated after PostgreSQL recreation. | Attach, mount, verify after EC2 stop/start and restore a snapshot to a fresh volume. |
-| R5 · S3 | Local version-aware workflows passed with simulated storage. | Prove private bucket setup, prior version retrieval and protected document access. |
-| R6 · Docker | Three services, multi-stage non-root web image, fresh runtime provisioning, TLS and DNS recovery verified. Versions, image IDs and idle measurements recorded. | Repeat Compose deployment on EC2 and attach clean-build results to final report. |
-| R7 · CLI | Read-only acceptance assertions for EC2, CPU credits, EBS and S3 passed 22 local mock cases. | Execute at least three meaningful AWS CLI operations across two services and save sanitized results. |
-| R8 · Operations and cost | Local outage, persistence and changed-IP recovery shown. The estimate uses Standard credits and 10 GiB proposed EBS data capacity, pending approval. | Capture cloud metrics, test backup/restore and approved cleanup, confirm estimates against lab usage. |
+| R1 EC2, R3 IAM, R5 S3, R6 Docker, R7 CLI | Pass in recorded evidence | Package the selected AWS artifacts with the report. |
+| R2 VPC | Pass | E21 confirms the two inbound rules. E22 confirms the private subnet route table is local-only. |
+| R4 EBS | Pass | E24–E28 verify stop/start, the same EBS filesystem and matching database counts and checksums, followed by external readiness. E16/E02 document separate snapshot completion and restoration. |
+| R8 operations and cost | Partial | Estimate supplied. Actual billing and final retained-resource inventory are unavailable. |
+| T1–T8 | Pass on the individual acceptance objectives listed in the evidence register | Retain the environment and scope of each test. T3 covers container recreation and the separate EC2 stop/start persistence check. |
+| MCP deployment, agent, portability | Recorded at the time of the AWS demonstrations | Public service status is time-sensitive. |
+| MCP security | Pass | E23 records deployed tokenless HTTP 401 over verified TLS. Local tests separately cover invalid bearer, scope and ownership. |
+| MCP delivery package | Partial | E29 proves successful DNS-01 simulation and hook invocation. Actual production renewal and individual hook exit status were outside that verification. Final three-client video remains to be assembled. |
 
-| Test | Expected evidence | Status |
-| --- | --- | --- |
-| T1 | Browser reaches EC2 and completes a meaningful workflow. | Pending EC2. Local HTTPS patient registration and login passed. |
-| T2 | Cooperating services, status, logs and health. | Local pass, including clean-install Steps 68–69. Repeat during EC2 demonstration. |
-| T3 | Data survives container recreation. | Local pass on the separate fresh database, Step 71. Repeat with EBS on EC2 and after instance stop/start when feasible. |
-| T4 | Prior S3 version and controlled access. | Simulated pass for application integration, Step 64. Live proof pending. |
-| T5 | EBS snapshot and restoration, or instructor-approved alternative. | Pending. |
-| T6 | One allowed and two blocked network paths, plus IAM allow/deny where permitted. | Local bridge and publication checks passed, Steps 60–63. AWS boundary and IAM tests pending. |
-| T7 | AWS CLI and reusable operation with verifiable results. | Script prepared. Cloud execution pending. |
-| T8 | Diagnose and recover from stopped/unhealthy service. | Local pass, Steps 66 and 70–71. Fresh web recovery used Docker DNS and Nginx without restarting the proxy. Repeat on EC2. |
-
-The final team package still needs the actual-resource architecture diagram, cloud verification evidence, the 5–10 page technical report, contribution log and AI-assistance declaration, and the live team demonstration. The official handout calls for six named lead areas. Confirm team-wide ownership and deliverables against the assignment.
+[Core report](submission/reports/dawak-core.pdf) · [Bonus report](submission/reports/dawak-mcp.pdf) · [Demo and submission checklist](submission/demo-and-submission.md)

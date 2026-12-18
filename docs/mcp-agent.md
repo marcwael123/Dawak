@@ -66,7 +66,7 @@ powershell.exe -NoProfile -File ".\scripts\start-gemini-preview.ps1"
 
 The script supports Windows PowerShell 5.1. Add `-ValidateOnly` after the script path to verify the database identity and Compose configuration without a key or container changes. The normal run rebuilds only the existing `dawak-mcp-check` web service. Compose passes the key to that service from your shell. Keep expanded Compose configuration and container environment dumps out of screenshots and logs. Docker administrators can inspect a running container's environment.
 
-1. Open [the local assistant](https://127.0.0.1:8448/assistant) and sign in as `youssef@dawak.example` with the synthetic demo password `Dawak-demo-only-2026!`.
+1. Open [the local assistant](https://127.0.0.1:8448/assistant) and sign in as `youssef@dawak.example` with a privately provisioned local synthetic password.
 2. Ask “Find Feverelle, check the current availability of the first result, and report the pharmacy and unit price without reserving.” Check for the search and availability tool steps.
 3. Ask “Find Feverelle, check stock, and prepare a reservation for one unit. Wait for my confirmation.” Check the quoted listing, quantity and price. Confirm only if you want to create the synthetic pending reservation. Check **My reservations** afterwards.
 4. If the provider returns 429, wait or check the project's quota. The assistant returns a rate-limit notice and does not issue an automatic retry. Medication search and manual reservation remain available.
@@ -99,7 +99,7 @@ url = "https://your-domain.example/mcp"
 bearer_token_env_var = "DAWAK_MCP_TOKEN"
 ~~~
 
-Only the local server and references were checked. Remote Claude and Codex sessions require the actual client accounts and approved deployment. A locally trusted certificate and loopback port are for development only.
+At the time of these setup checks only the local server and references were checked. Later client evidence is in the [submission register](submission/evidence-index.md). Remote Claude and Codex sessions require the actual client accounts and approved deployment. A locally trusted certificate and loopback port are for development only.
 
 ## Grading and demo
 
@@ -136,7 +136,7 @@ Run the existing PowerShell Docker harness against the isolated rebuilt app imag
 - Median of three Docker idle samples on the Windows host: Flask with MCP **143.1 MiB / 0.03% CPU**, MCP sidecar **40.1 MiB / 0.12% CPU**, and the separately running frontend-review web reference **107.1 MiB / 0.03% CPU**. That suggests roughly **76 MiB** additional idle memory for these two processes on this host. The comparison excludes Nginx, PostgreSQL and model inference and is not EC2 capacity evidence.
 - A five-second local, four-client HTTPS test completed **264** read calls. One in-load Docker sample showed **146.5 MiB / 50.95% CPU** for Flask and **67.87 MiB / 85.04% CPU** for MCP. This is a short synthetic load sample, not a throughput guarantee.
 - The automated agent tests explicitly use scripted provider decisions to verify discovery, composition, confirmation and denial. They are not evidence of real model inference or external client compatibility.
-- A standalone local llama.cpp attempt stalled during image download. Marc's later Gemini run is recorded separately above. The remote connector checks and final recorded demo remain pending.
+- A standalone local llama.cpp attempt stalled during image download. Marc's later Gemini run is recorded separately above. Later AWS, Claude and Codex captures are indexed in the [submission evidence register](submission/evidence-index.md). The [deployed tokenless check](submission/evidence/E23-deployed-tokenless-401.png) returned HTTP 401, a Bearer challenge and an Access denied JSON response over verified TLS. The finished three-client video remains pending.
 
 ### Final pre-merge verification
 

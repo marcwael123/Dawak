@@ -1,6 +1,6 @@
 # Dawak production-local implementation
 
-Verified on 17 December 2026 in `feature/production-deployment` from `10c6f63`. The stack is available only on this machine at `https://127.0.0.1:8443`. Public deployment is pending.
+Verified on 17 December 2026 in `feature/production-deployment` from `10c6f63`. This was a loopback-only stack at `https://127.0.0.1:8443`. For later AWS records, see the [submission evidence register](submission/evidence-index.md).
 
 Marc prepared the Dockerfile, base Compose and Nginx configuration, placeholder-only environment template, ignored local override, TLS material, Docker network, database storage and restricted role. Codex reused the existing secrets, corrected the TCP health probe and Nginx template, built and ran the isolated stack, verified the controls below and prepared the handover. Marc retains ownership of AWS deployment and acceptance evidence.
 

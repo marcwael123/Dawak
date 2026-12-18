@@ -1,6 +1,6 @@
 # Dawak final application integration
 
-The integration keeps the existing Flask Blueprints and PostgreSQL schema. Public requests enter through Nginx. Flask handles authentication, search, pharmacy inventory, administration, and reservations. PostgreSQL stores application data and exact verification-document references. Private, versioned S3 holds documents. EC2, VPC, EBS, and IAM setup remain cloud-phase work.
+The integration keeps the existing Flask Blueprints and PostgreSQL schema. Public requests enter through Nginx. Flask handles authentication, search, pharmacy inventory, administration, and reservations. PostgreSQL stores application data and exact verification-document references. Private, versioned S3 holds documents. At this integration milestone EC2, VPC, EBS, and IAM setup remained cloud-phase work. Later records are listed in the [submission evidence register](submission/evidence-index.md).
 
 ## Contribution record
 
