@@ -1,8 +1,10 @@
 # Dawak EC2 deployment runbook
 
-Prepared locally. Run cloud commands only after Marc and the lab authorize the operations. Use synthetic data. The local stack passed verification, while EC2, EBS, S3, IAM and public HTTPS remain pending. Values in shell examples are operator-supplied. Keep temporary AWS credentials and private keys out of logs and Git.
+Prepared locally as an operator runbook. Recorded AWS results and remaining evidence are indexed in the [submission evidence register](submission/evidence-index.md). Run cloud commands only after Marc and the lab authorize the operations. Use synthetic data. Values in shell examples are operator-supplied. Keep temporary AWS credentials and private keys out of logs and Git.
 
 ## 1. Verify the existing infrastructure
+
+The recorded final security group admits TCP 443 from `0.0.0.0/0` and TCP 22 from one approved /32. No other inbound rules are shown. The private subnet is `10.0.2.0/24` and its effective table contains only the `10.0.0.0/16` local route. Port 80 in older instructions is conditional on an approved IP certificate challenge or redirect. See the [18 December evidence](submission/evidence-index.md#18-december-aws-verification).
 
 Use the Learner Lab shell and set `AWS_REGION=us-east-1`. Verify the intended account there. Confirm the reported Amazon Linux 2023 x86_64 `t3.small`, Standard CPU credits, us-east-1a, encrypted 16 GiB gp3 root, and status checks. Check the public subnet's route through the Internet Gateway and the private route table for absence of an IGW route. Verify the security groups against the public subnet traffic path and the authorized SSH source. The student design uses one public-subnet EC2 and an unrouted private subnet without a NAT gateway.
 
@@ -15,11 +17,11 @@ aws ec2 describe-security-groups --group-ids "$GROUP_ID"
 bash scripts/verify-aws-deployment.sh "$INSTANCE_ID" "$VOLUME_ID" "$S3_BUCKET_NAME" "$APPROVED_GIB"
 ~~~
 
-Run the read-only script after configuring the volume and bucket. It fails on a CLI error or mismatch. It checks `t3.small`, Standard credits, the expected AZ (default `us-east-1a` in `us-east-1`), `LabInstanceProfile`, enabled IMDS with required v2 tokens and hop limit 2, attached encrypted `gp3` storage of the approved size, enabled S3 versioning, and all four public-access blocks. Set `DAWAK_EXPECTED_AZ` when the approved AZ differs. The size argument defaults to 10 GiB, which is still pending approval. Save sanitized output. In the security group allow 22 from the approved source CIDR, 80 for validation/redirect, and 443 for approved users or the teaching demonstration. Keep 5000 and 5432 absent. Coordinate any public access window before opening ingress. [EC2 security groups](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html)
+Run the read-only script after configuring the volume and bucket. It fails on a CLI error or mismatch. It checks `t3.small`, Standard credits, the expected AZ (default `us-east-1a` in `us-east-1`), `LabInstanceProfile`, enabled IMDS with required v2 tokens and hop limit 2, attached encrypted `gp3` storage of the approved size, enabled S3 versioning, and all four public-access blocks. Set `DAWAK_EXPECTED_AZ` when the approved AZ differs. The size argument defaults to 10 GiB. Historical AWS evidence records that size. Confirm the actual approved volume before any operation. Save sanitized output. In the security group allow 22 from the approved source CIDR, 80 for validation/redirect, and 443 for approved users or the teaching demonstration. Keep 5000 and 5432 absent. Coordinate any public access window before opening ingress. [EC2 security groups](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html)
 
 ## 2. Attach and mount encrypted EBS
 
-The proposed data volume is **10 GiB**, pending approval. Set `APPROVED_GIB` only after approval. Retain the root volume and existing data volumes. Choose baseline gp3 performance and the instance's AZ.
+The recorded deployment used a **10 GiB** data volume. The commands below are only for a separately approved new volume. Set `APPROVED_GIB` only after approval. Retain the root volume and existing data volumes. Choose baseline gp3 performance and the instance's AZ.
 
 ~~~bash
 aws ec2 create-volume --availability-zone us-east-1a --volume-type gp3 --size "$APPROVED_GIB" --encrypted
@@ -115,6 +117,8 @@ Keep signed URLs, cookies and credentials out of logs and captures. Use targeted
 
 ## 5. Persistence and backup drill
 
+The recorded 18 December EC2 stop/start drill preserved the mounted EBS filesystem, reservation and inventory counts and checksums, and the sampled completed reservation. External HTTPS readiness returned 200 after boot. See [E24–E28 and the timestamps](submission/evidence-index.md#18-december-aws-verification).
+
 Create a synthetic application record. Verify it after PostgreSQL container recreation and after an approved EC2 stop/start. Verify the EBS UUID and health status each time. For a consistent snapshot quiesce application writes and cleanly stop PostgreSQL before requesting the snapshot, then resume services after the snapshot request has been accepted. Track snapshot completion separately.
 
 ~~~bash
@@ -131,12 +135,12 @@ Execute T1–T8 in the [coverage matrix](cse363-coverage.md). For T6 on authoriz
 
 | Example estimate in us-east-1 | Monthly estimate or assumptions |
 | --- | --- |
-| t3.small Linux, 40 running hours | 40 × $0.0208 ≈ **$0.83**. Standard credits avoid Unlimited surplus-credit charges. Sustained load returns toward baseline when credits are depleted. |
-| gp3 root 16 GiB and proposed data 10 GiB | 26 × $0.08 ≈ **$2.08** at baseline performance for a full month. The data volume size still needs approval. |
-| Standard EBS snapshots, 4 GB-month stored | Example at $0.05 per GB-month ≈ **$0.20**. Stored changed blocks affect actual use. |
-| S3 Standard, 1 GB-month including prior versions | Example at $0.023 ≈ **$0.02**, plus requests and egress. |
-| Public IPv4, 40 billed hours | Example at $0.005/hour ≈ **$0.20**. Idle Elastic IPs and longer allocations can add charges. No NAT gateway budgeted. |
+| t3.small Linux, 40 running hours | 40 × $0.0208 = **$0.832**. Standard CPU credits. |
+| gp3 root 16 GiB and data 10 GiB | 26 GiB-months × $0.08 = **$2.080**, baseline performance. |
+| Standard EBS snapshots | 4 GB-month × $0.05 = **$0.200**. |
+| S3 Standard with retained versions | 1 GB-month × $0.023 = **$0.023**. |
+| Public IPv4 including Elastic IP | 720 allocation hours × $0.005 = **$3.600** across one 30-day month. |
 
-Illustrative total about **$3.34**, before transfer, requests, taxes or lab credits. Reprice in the AWS calculator against the actual account and duration. Track the Learner Lab balance during the session. [AWS Pricing Calculator](https://calculator.aws/) · [EBS pricing](https://aws.amazon.com/ebs/pricing/) · [S3 pricing](https://aws.amazon.com/s3/pricing/) · [VPC pricing](https://aws.amazon.com/vpc/pricing/) · [Standard CPU credits](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-standard-mode.html)
+Illustrative monthly total **$6.735** in us-east-1. The estimate excludes transfer, request charges, tax and lab credits. It assumes no NAT Gateway and counts one paid public IPv4 allocation. EC2 runtime and IPv4 allocation hours are separate. Actual usage and billing were not measured for this estimate. Reprice using the approved lab allowance and calculator. [AWS Pricing Calculator](https://calculator.aws/) · [EBS pricing](https://aws.amazon.com/ebs/pricing/) · [S3 pricing](https://aws.amazon.com/s3/pricing/) · [VPC pricing](https://aws.amazon.com/vpc/pricing/)
 
 After the demo and retention approval, preserve the evidence and required backups. Stop the stack, stop the EC2 instance when idle, and remove only the approved temporary restore volume and synthetic S3 versions. Verify the exact snapshot and resource IDs before any destructive operations. Confirm approved cleanup of retained snapshots, volumes, unwanted object versions/delete markers and any idle IP separately because a stopped instance does not eliminate all charges. Record projected versus observed cost and the final resource inventory. No cleanup or live cloud operation was run for this local implementation.
