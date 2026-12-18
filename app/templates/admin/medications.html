@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from 'components/ui.html' import submit_button, search_field, link_button, empty_state %}
+{% block title %}Medication catalog{% endblock %}
+{% block content %}
+<section class="stack">
+  <h1>Medication catalog</h1>
+  <div>{{ link_button('Add approved medication', url_for('.add_medication')) }}</div>
+  <form method="get" class="card stack filter-card">
+    {{ search_field('q', 'Brand or generic name', term) }}
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">All statuses</option>
+      {% for item in statuses %}<option value="{{ item }}"{% if item == status %} selected{% endif %}>{{ item|capitalize }}</option>{% endfor %}
+    </select>
+    {{ submit_button('Filter') }}
+  </form>
+  {% if rows %}
+    <ul class="record-list">{% for row in rows %}
+      <li><a href="{{ url_for('.medication', medication_id=row.id) }}">{{ row.brand_name }} {{ row.strength }}</a>
+      · {{ row.status|capitalize }}{% if row.requester %} · Requested by {{ row.requester }}{% endif %}</li>
+    {% endfor %}</ul>
+  {% else %}{{ empty_state('No medications found', 'Try another name or status.') }}{% endif %}
+</section>
+{% endblock %}

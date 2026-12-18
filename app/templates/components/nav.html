@@ -1,0 +1,24 @@
+{% from 'components/brand.html' import logo, icon %}
+{% from 'components/workspace_links.html' import role_links %}
+<header class="site-header">
+  <nav class="container nav" aria-label="Main navigation">
+    <a class="brand" href="{{ url_for('search.home') }}" aria-label="Dawak home">{{ logo(alt='') }}</a>
+    <ul class="nav-links">
+      <li><a href="{{ url_for('search.index') }}"{% if request.endpoint == 'search.index' %} aria-current="page"{% endif %}>{{ icon('search') }}<span>Medication search</span></a></li>
+      {% if user %}
+        {% if user.role == 'patient' and config.MCP_ENABLED %}
+          <li><a href="{{ url_for('assistant.index') }}">Medication assistant</a></li>
+        {% endif %}
+        {% if not workspace %}{{ role_links(user.role) }}{% endif %}
+        <li>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <button class="button button-secondary" type="submit">Sign out</button>
+          </form>
+        </li>
+      {% else %}
+        <li><a class="button button-secondary" href="{{ url_for('auth.login') }}"{% if request.endpoint == 'auth.login' %} aria-current="page"{% endif %}>Sign in</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+</header>

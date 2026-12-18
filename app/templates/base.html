@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F8F7FC">
+  <title>{% block title %}Home{% endblock %} | Dawak</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="{{ url_for('static', filename='brand/favicon.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% set user = get_current_user() %}
+  {% set workspace = user and request.blueprint in ('admin', 'pharmacy', 'reservations') and request.endpoint != 'reservations.create' %}
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% include 'components/nav.html' %}
+  <div class="container page{% if workspace %} workspace{% endif %}">
+    {% if workspace %}{% include 'components/sidebar.html' %}{% endif %}
+    <main id="main" tabindex="-1">
+      {% include 'components/flash.html' %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% include 'components/footer.html' %}
+</body>
+</html>

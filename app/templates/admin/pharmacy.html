@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% from 'components/ui.html' import csrf_field, status, submit_button %}
+{% block title %}{{ pharmacy.name }}{% endblock %}
+{% block content %}
+<section class="stack">
+  <a href="{{ url_for('.pharmacies') }}">Pharmacy applications</a>
+  <h1>{{ pharmacy.name }}</h1>
+  {{ status(pharmacy.status|capitalize) }}
+  <dl class="card">
+    <dt>Contact</dt><dd>{{ pharmacy.full_name }} · {{ pharmacy.email }} · {{ pharmacy.phone }}</dd>
+    <dt>Address</dt><dd>{{ pharmacy.address }}, {{ pharmacy.area }}</dd>
+  </dl>
+  <h2>Verification documents</h2>
+  <ul>{% for doc in documents %}
+    <li>{{ doc.document_type|capitalize }} · {{ doc.uploaded_at }} · Version {{ doc.s3_version_id }}
+      {% if doc.document_type == 'verification' %}<a href="{{ url_for('.pharmacy_document', pharmacy_id=pharmacy.id, document_id=doc.id) }}">Download PDF</a>{% endif %}</li>
+  {% else %}<li>No document submitted.</li>{% endfor %}</ul>
+  {% if pharmacy.status == 'pending' %}
+    {% set verification = documents|selectattr('document_type', 'equalto', 'verification')|list %}
+    {% if verification %}
+      <form method="post" action="{{ url_for('.pharmacy_status', pharmacy_id=pharmacy.id) }}">
+        {{ csrf_field() }}<input type="hidden" name="action" value="approve">
+        <label for="reviewed_document">Verification PDF I reviewed</label>
+        <select id="reviewed_document" name="reviewed_document" required>
+          <option value="">Choose the reviewed document</option>
+          {% for doc in verification %}<option value="{{ doc.id }}">Version {{ doc.s3_version_id }}</option>{% endfor %}
+        </select>
+        {{ submit_button('Approve pharmacy') }}
+      </form>
+    {% endif %}
+    {% set action = 'reject' %}
+  {% elif pharmacy.status == 'approved' %}
+    {% set action = 'suspend' %}
+  {% endif %}
+  {% if action %}
+    <form method="post" action="{{ url_for('.pharmacy_status', pharmacy_id=pharmacy.id) }}">
+      {{ csrf_field() }}<input type="hidden" name="action" value="{{ action }}">
+      {{ submit_button(action|capitalize ~ ' pharmacy') }}
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

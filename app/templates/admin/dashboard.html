@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from 'components/ui.html' import link_button %}
+{% block title %}Administrator dashboard{% endblock %}
+{% block content %}
+<section class="stack">
+  <h1>Administrator dashboard</h1>
+  <dl class="card summary-grid">
+    {% for label, count in counts %}<div><dt>{{ label }}</dt><dd class="stat">{{ count }}</dd></div>{% endfor %}
+  </dl>
+  <div class="actions">{{ link_button('Pharmacy applications', url_for('.pharmacies')) }}
+       {{ link_button('Medication catalog', url_for('.medications')) }}
+       {{ link_button('Pending requests', url_for('.medications', status='pending')) }}</div>
+</section>
+{% endblock %}

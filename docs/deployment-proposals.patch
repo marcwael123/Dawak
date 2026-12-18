@@ -1,0 +1,202 @@
+--- a/app/Dockerfile
++++ b/app/Dockerfile
+@@ -21,6 +21,6 @@
+ EXPOSE 5000
+
+ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)"
+-
+-CMD ["python", "-m", "flask", "--app", "app", "run", "--host=0.0.0.0", "--port=5000"]
+\ No newline at end of file
++    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/ready', timeout=3)"
++
++CMD ["gunicorn", "--config", "/app/gunicorn.conf.py", "app:create_app()"]
+--- a/compose.yaml
++++ b/compose.yaml
+@@ -3,48 +3,76 @@
+     image: nginx:alpine
+     ports:
+       - "80:80"
+-    volumes:
+-      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+-    depends_on:
+-      web:
+-        condition: service_healthy
+-    restart: unless-stopped
+-    networks:
+-      - dawak-network
+-
+-  web:
+-    build:
+-      context: ./app
+-    image: dawak-web:v1
+-    expose:
+-      - "5000"
+-    env_file:
+-      - .env
+-    depends_on:
+-      db:
+-        condition: service_healthy
+-    restart: unless-stopped
+-    networks:
+-      - dawak-network
+-
+-  db:
+-    image: postgres:16-alpine
+-    environment:
+-      POSTGRES_DB: ${POSTGRES_DB}
+-      POSTGRES_USER: ${POSTGRES_USER}
+-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+-    volumes:
+-      - ${EBS_PGDATA_PATH:-./pgdata}:/var/lib/postgresql/data
+-      - ./database/schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
+-    healthcheck:
+-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+-      interval: 10s
+-      timeout: 5s
+-      retries: 5
+-    restart: unless-stopped
+-    networks:
+-      - dawak-network
+-
+-networks:
+-  dawak-network:
+-    driver: bridge
+\ No newline at end of file
++      - "443:443"
++    volumes:
++      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
++      - /var/www/acme:/var/www/acme:ro
++      - /etc/dawak/tls:/etc/dawak/tls:ro
++    depends_on:
++      web:
++        condition: service_healthy
++    restart: unless-stopped
++    networks:
++      dawak-network:
++        ipv4_address: ${DAWAK_PROXY_IP:?set the Nginx Docker IP}
++
++  web:
++    build:
++      context: ./app
++    image: dawak-web:v1
++    expose:
++      - "5000"
++    environment:
++      SECRET_KEY: ${SECRET_KEY:?set a generated session secret}
++      POSTGRES_DB: ${POSTGRES_DB:?set the database name}
++      DB_HOST: db
++      DB_PORT: "5432"
++      DB_APP_USER: dawak_app
++      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?set a separate runtime password}
++      DAWAK_TRUSTED_HOSTS: "127.0.0.1,${DAWAK_PUBLIC_HOST:?set the EC2 public IPv4}"
++      DAWAK_PROXY_IP: ${DAWAK_PROXY_IP:?set the Nginx Docker IP}
++      AWS_REGION: ${AWS_REGION:-us-east-1}
++      S3_BUCKET_NAME: ${S3_BUCKET_NAME:?set the private versioned bucket}
++      INVENTORY_FRESHNESS_HOURS: ${INVENTORY_FRESHNESS_HOURS:-48}
++    depends_on:
++      db:
++        condition: service_healthy
++    restart: unless-stopped
++    networks:
++      - dawak-network
++
++  db:
++    image: postgres:16-alpine
++    environment:
++      POSTGRES_DB: ${POSTGRES_DB:?set the database name}
++      POSTGRES_USER: ${POSTGRES_USER:?set the database operator}
++      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set the database operator password}
++    volumes:
++      - type: bind
++        source: ${EBS_PGDATA_PATH:?set the mounted PostgreSQL data path}
++        target: /var/lib/postgresql/data
++        bind:
++          create_host_path: false
++      - ./database/schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
++    healthcheck:
++      test:
++        - CMD-SHELL
++        - >-
++          PGPASSWORD="$$POSTGRES_PASSWORD" psql -XAtq -v ON_ERROR_STOP=1
++          -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
++          -c "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND
++          tablename IN ('users','pharmacies','pharmacy_documents','medications','inventory_listings','reservations')"
++          | grep -qx 6
++      interval: 10s
++      timeout: 5s
++      retries: 5
++    restart: unless-stopped
++    networks:
++      - dawak-network
++
++networks:
++  dawak-network:
++    driver: bridge
++    ipam:
++      config:
++        - subnet: ${DAWAK_NETWORK_CIDR:?set a nonoverlapping Docker subnet}
+--- a/nginx/default.conf
++++ b/nginx/default.conf
+@@ -1,20 +1,41 @@
+ server {
+-    listen 80;
+-    server_name _;
+-
+-    client_max_body_size 10M;
+-
+-    add_header X-Content-Type-Options nosniff always;
+-    add_header X-Frame-Options DENY always;
+-    add_header Referrer-Policy strict-origin-when-cross-origin always;
+-
+-    location / {
+-        proxy_pass http://web:5000;
+-        proxy_http_version 1.1;
+-
+-        proxy_set_header Host $host;
+-        proxy_set_header X-Real-IP $remote_addr;
+-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+-        proxy_set_header X-Forwarded-Proto $scheme;
+-    }
+-}
+\ No newline at end of file
++    listen 80 default_server;
++    server_name _;
++
++    location ^~ /.well-known/acme-challenge/ {
++        root /var/www/acme;
++        try_files $uri =404;
++    }
++
++    location / {
++        return 308 https://PUBLIC_IPV4$request_uri;
++    }
++}
++
++server {
++    listen 443 ssl default_server;
++    server_name PUBLIC_IPV4;
++
++    ssl_certificate /etc/dawak/tls/fullchain.pem;
++    ssl_certificate_key /etc/dawak/tls/privkey.pem;
++    ssl_protocols TLSv1.2 TLSv1.3;
++
++    client_max_body_size 10M;
++
++    add_header X-Content-Type-Options nosniff always;
++    add_header X-Frame-Options DENY always;
++    add_header Referrer-Policy strict-origin-when-cross-origin always;
++
++    location / {
++        proxy_pass http://web:5000;
++        proxy_http_version 1.1;
++
++        proxy_set_header Host $host;
++        proxy_set_header X-Real-IP $remote_addr;
++        proxy_set_header X-Forwarded-For $remote_addr;
++        proxy_set_header X-Forwarded-Proto $scheme;
++        proxy_set_header X-Forwarded-Host "";
++        proxy_set_header X-Forwarded-SSL "";
++        proxy_set_header X-Forwarded-Protocol "";
++    }
++}

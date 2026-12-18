@@ -1,0 +1,81 @@
+services:
+  nginx:
+    image: nginx:1.31.10-alpine
+    environment:
+      DAWAK_PUBLIC_HOST: ${DAWAK_PUBLIC_HOST:?set the EC2 public IPv4}
+      NGINX_ENVSUBST_FILTER: '^DAWAK_PUBLIC_HOST$'
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/templates/default.conf.template:ro
+      - /var/www/acme:/var/www/acme:ro
+      - /etc/dawak/tls:/etc/dawak/tls:ro
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      dawak-network:
+        ipv4_address: ${DAWAK_PROXY_IP:?set the Nginx Docker IP}
+
+  web:
+    build:
+      context: ./app
+    image: dawak-web:v1
+    expose:
+      - "5000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?set a generated session secret}
+      POSTGRES_DB: ${POSTGRES_DB:?set the database name}
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_APP_USER: dawak_app
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?set a separate runtime password}
+      DAWAK_TRUSTED_HOSTS: "127.0.0.1,${DAWAK_PUBLIC_HOST:?set the EC2 public IPv4}"
+      DAWAK_PROXY_IP: ${DAWAK_PROXY_IP:?set the Nginx Docker IP}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME:?set the private versioned bucket}
+      INVENTORY_FRESHNESS_HOURS: ${INVENTORY_FRESHNESS_HOURS:-48}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - dawak-network
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set the database name}
+      POSTGRES_USER: ${POSTGRES_USER:?set the database operator}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set the database operator password}
+    volumes:
+      - type: bind
+        source: ${EBS_PGDATA_PATH:?set the mounted PostgreSQL data path}
+        target: /var/lib/postgresql/data
+        bind:
+          create_host_path: false
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$$POSTGRES_PASSWORD" psql -XAtq -v ON_ERROR_STOP=1
+          -h db -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+          -c "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND
+          tablename IN ('users','pharmacies','pharmacy_documents','medications','inventory_listings','reservations')"
+          | grep -qx 6
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - dawak-network
+
+networks:
+  dawak-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${DAWAK_NETWORK_CIDR:?set a nonoverlapping Docker subnet}

@@ -1,0 +1,11 @@
+{% from 'components/brand.html' import logo %}
+{% from 'components/workspace_links.html' import role_links %}
+<aside class="workspace-sidebar">
+  <nav aria-label="{{ user.role|capitalize }} workspace">
+    <a class="workspace-brand" href="{{ url_for('search.home') }}" aria-label="Dawak home">
+      {{ logo('sidebar-wordmark', alt='') }}
+      {{ logo('sidebar-symbol', symbol=true, alt='') }}
+    </a>
+    <ul class="workspace-links">{{ role_links(user.role) }}</ul>
+  </nav>
+</aside>

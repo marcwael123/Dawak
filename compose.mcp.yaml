@@ -1,0 +1,46 @@
+services:
+  nginx:
+    volumes:
+      - ./nginx/mcp.conf:/etc/nginx/dawak-extra/mcp.conf:ro
+    networks:
+      mcp-network:
+  web:
+    environment:
+      MCP_ENABLED: "1"
+      MCP_SIGNING_KEY: ${MCP_SIGNING_KEY:?generate a separate MCP signing key}
+      MCP_INTERNAL_URL: http://mcp:8000/mcp
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai-compatible}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      LLM_MAX_REQUESTS: ${LLM_MAX_REQUESTS:-5}
+      LLM_MAX_TOOL_ITERATIONS: ${LLM_MAX_TOOL_ITERATIONS:-4}
+      LLM_REQUEST_TIMEOUT: ${LLM_REQUEST_TIMEOUT:-18}
+      LLM_TOTAL_TIMEOUT: ${LLM_TOTAL_TIMEOUT:-55}
+      LLM_TOOL_TIMEOUT: ${LLM_TOOL_TIMEOUT:-10}
+      LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-768}
+    networks:
+      mcp-network:
+  mcp:
+    build:
+      context: .
+      dockerfile: mcp/Dockerfile
+    image: dawak-mcp:local
+    environment:
+      MCP_PUBLIC_ORIGIN: ${MCP_PUBLIC_ORIGIN:-}
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      mcp-network:
+networks:
+  mcp-network:
+    internal: true

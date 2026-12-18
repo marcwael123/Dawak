@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% from 'components/ui.html' import csrf_field, field, link_button, submit_button %}
+{% block title %}Reserve medication{% endblock %}
+{% block content %}
+  <div class="stack">
+    <h1>Reserve medication</h1>
+    <section class="card stack">
+      <h2>{{ listing.medication }} {{ listing.strength }}</h2>
+      <p>{{ listing.pharmacy }}</p>
+      {% if 'Fictional demo branch' in listing.pharmacy %}
+        <p class="notice">Demo reservation. The branch, price and stock are fictional.</p>
+      {% endif %}
+      <p>Unit price {{ '{:,.2f}'.format(listing.price) }} · {{ listing.available }} available</p>
+      {% if listing.fresh and listing.available > 0 %}
+        <form method="post" action="{{ url_for('.create', listing_id=listing.id) }}">
+          {{ csrf_field() }}
+          {{ field('quantity', 'Quantity', type='number', value=value, error=error) }}
+          {{ submit_button('Request reservation') }}
+        </form>
+      {% elif not listing.fresh %}
+        <p class="notice notice-error" role="alert">{{ error or 'The pharmacy needs to verify this inventory before you can reserve it.' }}</p>
+      {% else %}
+        <p class="notice notice-error" role="alert">{{ error or 'This listing is out of stock.' }}</p>
+      {% endif %}
+    </section>
+    <div>{{ link_button('My reservations', url_for('.index')) }}</div>
+  </div>
+{% endblock %}

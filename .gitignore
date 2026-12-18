@@ -1,0 +1,38 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+credentials
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# PostgreSQL data
+pgdata/
+*.dump
+*.backup
+
+# Application logs and uploads
+*.log
+logs/
+uploads/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Local database test storage
+pgdata-test*/
+# Local production testing
+/local-tls/
+/local-acme/
+/pgdata-test-production/
+/compose.local.yaml

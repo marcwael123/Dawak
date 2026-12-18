@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1020" viewBox="0 0 1760 1020">
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#7652C3"/></marker></defs>
+<rect x="0" y="0" width="1760" height="1020" rx="0" fill="#F8F7FC" stroke="#F8F7FC" stroke-width="2"/>
+<text x="55" y="80.4" font-family="Arial,sans-serif" font-size="48" font-weight="700" fill="#32105F">Dawak on AWS</text>
+<text x="57" y="123.7" font-family="Arial,sans-serif" font-size="24" font-weight="400" fill="#504762">Core application and optional sidecar on one EC2 host</text>
+<rect x="312" y="172" width="1050" height="765" rx="16" fill="#EEE6FA" stroke="#C8B9E9" stroke-width="2"/>
+<text x="336" y="217.0" font-family="Arial,sans-serif" font-size="32" font-weight="700" fill="#32105F">us-east-1  /  VPC 10.0.0.0/16</text>
+<rect x="335" y="242" width="1000" height="540" rx="16" fill="#FCFAFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="355" y="286.0" font-family="Arial,sans-serif" font-size="32" font-weight="700" fill="#32105F">Public subnet  /  us-east-1a</text>
+<text x="355" y="323.3" font-family="Arial,sans-serif" font-size="26" font-weight="400" fill="#32105F">Public route table  0.0.0.0/0 → Internet Gateway</text>
+<rect x="360" y="349" width="949" height="405" rx="16" fill="#EFE6FD" stroke="#C8B9E9" stroke-width="2"/>
+<text x="383" y="391.2" font-family="Arial,sans-serif" font-size="31" font-weight="700" fill="#32105F">EC2  /  t3.small  /  Docker Compose</text>
+<text x="383" y="427.5" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#32105F">Security group  /  HTTPS 443; SSH restricted</text>
+<rect x="389" y="462" width="888" height="158" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="411" y="495.5" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#32105F">Core bridge</text>
+<rect x="411" y="514" width="213" height="81" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="429" y="551.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">Nginx</text>
+<rect x="661" y="514" width="253" height="81" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="679" y="551.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">Flask / Gunicorn</text>
+<rect x="953" y="514" width="300" height="81" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="971" y="551.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">PostgreSQL</text>
+<polyline points="624,552 661,552" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<polyline points="914,552 953,552" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<rect x="389" y="642" width="535" height="83" rx="16" fill="#E1F4F6" stroke="#C8B9E9" stroke-width="2"/>
+<text x="411" y="674.5" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#32105F">Internal MCP bridge</text>
+<text x="411" y="705.7" font-family="Arial,sans-serif" font-size="24" font-weight="400" fill="#32105F">Nginx + Flask + optional MCP</text>
+<polyline points="518,595 518,642" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<polyline points="786,595 786,642" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<rect x="953" y="642" width="300" height="83" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="971" y="679.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">EBS-backed data</text>
+<polyline points="1103,595 1103,642" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<rect x="335" y="801" width="1000" height="112" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="353" y="838.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">Private subnet</text>
+<text x="353" y="874.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">Reserved tier. No application containers.</text>
+<text x="353" y="901.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">Effective route-table artifact pending.</text>
+<rect x="38" y="321" width="244" height="116" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="56" y="358.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">Public clients</text>
+<text x="56" y="394.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">HTTPS on 443</text>
+<rect x="38" y="477" width="244" height="104" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="56" y="514.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">Internet Gateway</text>
+<rect x="38" y="625" width="244" height="102" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="56" y="662.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">Elastic IP</text>
+<polyline points="160,437 160,477" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<polyline points="160,581 160,625" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<polyline points="282,677 304,677 304,552 411,552" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<rect x="1394" y="348" width="318" height="117" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="1412" y="385.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">LabInstanceProfile</text>
+<text x="1412" y="421.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">Temporary credentials</text>
+<rect x="1394" y="590" width="318" height="132" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="1412" y="627.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">Private versioned S3</text>
+<text x="1412" y="663.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">Verification PDFs</text>
+<text x="1412" y="690.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">Public access blocked</text>
+<polyline points="1394,410 1353,410 1353,444 786,444 786,514" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<polyline points="914,570 1353,570 1353,656 1394,656" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<text x="55" y="986.7" font-family="Arial,sans-serif" font-size="24" font-weight="400" fill="#32105F">Only the edge serves public HTTPS. PostgreSQL, Flask and MCP have no host-published ports.</text>
+</svg>

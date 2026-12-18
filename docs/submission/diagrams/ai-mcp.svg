@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1020" viewBox="0 0 1760 1020">
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#7652C3"/></marker></defs>
+<rect x="0" y="0" width="1760" height="1020" rx="0" fill="#F8F7FC" stroke="#F8F7FC" stroke-width="2"/>
+<text x="55" y="80.4" font-family="Arial,sans-serif" font-size="48" font-weight="700" fill="#32105F">Dawak AI Agent and MCP</text>
+<text x="57" y="123.7" font-family="Arial,sans-serif" font-size="24" font-weight="400" fill="#504762">Read-only inference and the separately authorized reservation write</text>
+<rect x="329" y="171" width="1388" height="638" rx="16" fill="#EEE6FA" stroke="#C8B9E9" stroke-width="2"/>
+<text x="354" y="213.2" font-family="Arial,sans-serif" font-size="31" font-weight="700" fill="#32105F">EC2 / Docker Compose</text>
+<rect x="356" y="238" width="1331" height="245" rx="16" fill="#E1F4F6" stroke="#C8B9E9" stroke-width="2"/>
+<text x="377" y="277.6" font-family="Arial,sans-serif" font-size="29" font-weight="700" fill="#32105F">Internal MCP bridge  /  Nginx + Flask + MCP</text>
+<rect x="380" y="342" width="256" height="105" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="398" y="379.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">Nginx 443 edge</text>
+<text x="398" y="415.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">Exact /mcp route</text>
+<rect x="700" y="342" width="383" height="105" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="718" y="379.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">MCP sidecar</text>
+<text x="718" y="415.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">Typed tools; no database access</text>
+<rect x="1160" y="324" width="495" height="123" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="1178" y="361.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">Flask private API</text>
+<text x="1178" y="397.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">Bearer, role, scope and ownership</text>
+<text x="1178" y="424.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">Validation and idempotency</text>
+<polyline points="636,393 700,393" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<polyline points="1083,393 1160,393" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<rect x="356" y="519" width="1331" height="259" rx="16" fill="#FBF8FF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="377" y="558.6" font-family="Arial,sans-serif" font-size="29" font-weight="700" fill="#32105F">Core bridge  /  Nginx + Flask + PostgreSQL</text>
+<rect x="382" y="610" width="254" height="112" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="400" y="647.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">Nginx</text>
+<text x="400" y="683.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">Same edge service</text>
+<rect x="700" y="610" width="383" height="112" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="718" y="647.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">Flask web and agent</text>
+<text x="718" y="683.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">Runtime discovery and read tools</text>
+<rect x="1160" y="610" width="495" height="112" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="1178" y="647.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">PostgreSQL</text>
+<text x="1178" y="683.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">EBS-backed records</text>
+<polyline points="508,447 508,610" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<polyline points="636,668 700,668" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<polyline points="891,610 891,447" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<polyline points="1390,447 1390,610" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<rect x="39" y="234" width="251" height="115" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="57" y="271.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">Patient browser</text>
+<text x="57" y="307.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">Session + CSRF</text>
+<rect x="39" y="380" width="251" height="114" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="57" y="417.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">Claude and Codex</text>
+<text x="57" y="453.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">Separate read tokens</text>
+<rect x="39" y="593" width="251" height="128" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="57" y="630.3" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#32105F">Gemini provider</text>
+<text x="57" y="666.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">Tool schemas, prompts</text>
+<text x="57" y="693.4" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#504762">No write credential</text>
+<polyline points="290,291 322,291 322,367 380,367" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<polyline points="290,435 380,435" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<polyline points="700,708 651,708 651,765 313,765 313,668 290,668" stroke="#7652C3" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<rect x="39" y="838" width="1675" height="130" rx="16" fill="#FFFFFF" stroke="#C8B9E9" stroke-width="2"/>
+<text x="64" y="879.8" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#32105F">Patient confirms signed form</text>
+<text x="64" y="934.2" font-family="Arial,sans-serif" font-size="31" font-weight="700" fill="#32105F">Patient → Flask web → MCP (scoped write) → Flask private API → PostgreSQL</text>
+<text x="1202" y="884.2" font-family="Arial,sans-serif" font-size="22" font-weight="400" fill="#504762">Model inference stays read-only.</text>
+</svg>

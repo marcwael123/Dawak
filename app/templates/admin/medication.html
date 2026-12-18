@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% from 'components/ui.html' import csrf_field, submit_button, status %}
+{% from 'components/catalog_fields.html' import catalog_fields %}
+{% block title %}{{ medication.brand_name if medication else 'Add medication' }}{% endblock %}
+{% block content %}
+<section class="stack">
+  <a href="{{ url_for('.medications') }}">Medication catalog</a>
+  <h1>{{ medication.brand_name if medication else 'Add approved medication' }}</h1>
+  {% if medication %}
+    {{ status(medication.status|capitalize) }}
+    {% if medication.requester %}<p>Requested by {{ medication.requester }}</p>{% endif %}
+  {% endif %}
+  <form method="post" class="card">
+    {{ csrf_field() }}
+    {{ catalog_fields(fields, medication) }}
+    {{ submit_button('Save medication' if medication else 'Add approved medication') }}
+  </form>
+  {% if medication %}
+    {% set actions = {'pending': ('approve', 'reject'), 'approved': ('suspend',), 'suspended': ('restore',)} %}
+    {% for action in actions.get(medication.status, ()) %}
+      <form method="post" action="{{ url_for('.medication_status', medication_id=medication.id) }}">
+        {{ csrf_field() }}<input type="hidden" name="action" value="{{ action }}">
+        {{ submit_button(action|capitalize ~ ' medication') }}
+      </form>
+    {% endfor %}
+  {% endif %}
+</section>
+{% endblock %}

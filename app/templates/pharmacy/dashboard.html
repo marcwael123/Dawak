@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% from 'components/ui.html' import empty_state, status, csrf_field, submit_button %}
+{% from 'components/catalog_fields.html' import catalog_fields %}
+{% block title %}Pharmacy dashboard{% endblock %}
+{% block content %}
+  <div class="stack">
+    <h1>Pharmacy dashboard</h1>
+    {% if dashboard is none %}
+      {{ empty_state('Pharmacy profile not found', 'This pharmacy account is not linked to a pharmacy record.') }}
+    {% else %}
+      <section class="card stack" aria-labelledby="pharmacy-summary-heading">
+        <h2 id="pharmacy-summary-heading">{{ dashboard.pharmacy.name }}</h2>
+        <p>Approval status: {{ status(dashboard.pharmacy.status|capitalize, dashboard.pharmacy.status) }}</p>
+        <dl class="summary-grid">
+          <div><dt>Inventory listings</dt><dd>{{ dashboard.total_listings }}</dd></div>
+          <div><dt>Quantity on hand</dt><dd>{{ dashboard.quantity_on_hand }}</dd></div>
+          <div><dt>Quantity reserved</dt><dd>{{ dashboard.quantity_reserved }}</dd></div>
+          <div><dt>Quantity available</dt><dd>{{ dashboard.quantity_available }}</dd></div>
+          <div><dt>Stale listings</dt><dd>{{ dashboard.stale_listings }}</dd></div>
+        </dl>
+      </section>
+
+      <section class="stack" aria-labelledby="inventory-summary-heading">
+        <h2 id="inventory-summary-heading">Inventory summary</h2>
+        {% if medications %}
+          <section class="card stack" aria-labelledby="add-inventory-heading">
+            <h3 id="add-inventory-heading">Add medication to inventory</h3>
+            <form method="post" action="{{ url_for('.add_inventory') }}" class="stack">
+              {{ csrf_field() }}
+              <div class="field">
+                <label for="medication_id">Approved medication</label>
+                <select id="medication_id" name="medication_id" required>
+                  <option value="">Choose a medication</option>
+                  {% for medication in medications %}
+                    <option value="{{ medication.id }}">{{ medication.brand_name }} {{ medication.strength }} · {{ medication.dosage_form }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="field">
+                <label for="new_price">Price</label>
+                <input id="new_price" name="price" type="number" min="0" max="99999999.99" step="0.01" required>
+              </div>
+              <div class="field">
+                <label for="new_quantity_on_hand">Physical stock</label>
+                <input id="new_quantity_on_hand" name="quantity_on_hand" type="number" min="0" step="1" required>
+              </div>
+              {{ submit_button('Add listing') }}
+            </form>
+          </section>
+        {% endif %}
+        {% if dashboard.listings %}
+          <div class="table-scroll" role="region" aria-label="Pharmacy inventory" tabindex="0">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Medication</th>
+                  <th scope="col" colspan="2">Price and stock</th>
+                  <th scope="col">Reserved</th>
+                  <th scope="col">Available</th>
+                  <th scope="col">Last verified</th>
+                  <th scope="col">Freshness</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for listing in dashboard.listings %}
+                  <tr>
+                    <th scope="row">{{ listing.medication }} {{ listing.strength }}</th>
+                    <td colspan="2">
+                      <form method="post" action="{{ url_for('.update_inventory', listing_id=listing.id) }}" class="stack">
+                        {{ csrf_field() }}
+                        <label for="price-{{ listing.id }}">Price</label>
+                        <input id="price-{{ listing.id }}" name="price" type="number" min="0" max="99999999.99" step="0.01" value="{{ listing.price }}" required>
+                        <label for="quantity-{{ listing.id }}">Physical stock</label>
+                        <input id="quantity-{{ listing.id }}" name="quantity_on_hand" type="number" min="0" step="1" value="{{ listing.quantity_on_hand }}" required>
+                        {{ submit_button('Save and verify') }}
+                      </form>
+                    </td>
+                    <td>{{ listing.quantity_reserved }}</td>
+                    <td>{{ listing.quantity_available }}</td>
+                    <td><time datetime="{{ listing.last_verified_at.isoformat() }}">{{ listing.last_verified_at.strftime('%Y-%m-%d %H:%M %Z') }}</time></td>
+                    <td>{{ status('Fresh' if listing.fresh else 'Stale', 'success' if listing.fresh else 'warning') }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          {{ empty_state('No inventory listings', 'Your inventory summary will appear here when listings are available.') }}
+        {% endif %}
+      </section>
+      <section class="card stack">
+        <h2>Request a medication</h2>
+        <form method="post" action="{{ url_for('.request_medication') }}">
+          {{ csrf_field() }}
+          {{ catalog_fields(fields) }}
+          {{ submit_button('Submit medication request') }}
+        </form>
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% from 'components/ui.html' import csrf_field, status, submit_button %}
+{% set tones = {'pending': 'warning', 'confirmed': 'success', 'rejected': 'error', 'completed': 'neutral'} %}
+<div class="table-scroll" role="region" aria-label="Reservations" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Medication</th>
+        <th scope="col">{{ 'Patient' if pharmacy_view else 'Pharmacy' }}</th>
+        <th scope="col">Quantity</th>
+        <th scope="col">Total price</th>
+        <th scope="col">Requested</th>
+        <th scope="col">Status</th>
+        {% if pharmacy_view %}<th scope="col">Actions</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for reservation in reservations %}
+        <tr>
+          <th scope="row">{{ reservation.medication }} {{ reservation.strength }}</th>
+          <td>{{ reservation.patient if pharmacy_view else reservation.pharmacy }}</td>
+          <td>{{ reservation.quantity }}</td>
+          <td>{{ '{:,.2f}'.format(reservation.total) }}</td>
+          <td><time datetime="{{ reservation.created_at.isoformat() }}">{{ reservation.created_at.strftime('%Y-%m-%d %H:%M %Z') }}</time></td>
+          <td>{{ status(reservation.status|capitalize, tones[reservation.status]) }}</td>
+          {% if pharmacy_view %}
+            <td class="stack">
+              {% set actions = {'pending': ['confirm', 'reject'], 'confirmed': ['complete']} %}
+              {% for action in actions.get(reservation.status, []) %}
+                <form method="post" action="{{ url_for('.transition', reservation_id=reservation.id, action=action) }}">
+                  {{ csrf_field() }}
+                  {{ submit_button(action|capitalize) }}
+                </form>
+              {% else %}
+                —
+              {% endfor %}
+            </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
