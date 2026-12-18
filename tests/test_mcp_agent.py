@@ -91,15 +91,32 @@ class BridgeTests(unittest.TestCase):
         headers = {"Authorization": f"Bearer {token}"}
         db.return_value.execute.return_value.fetchone.return_value = {"role": "pharmacy"}
         self.assertEqual(self.client.get("/internal/mcp/identity", headers=headers).status_code, 403)
-        db.return_value.execute.return_value.fetchone.return_value = {"role": "patient"}
+        db.return_value.execute.return_value.fetchone.return_value = {"role": "patient", "password_hash": "test-fixture"}
         response = self.client.post("/internal/mcp/tools/create_reservation", headers=headers, json={})
         self.assertEqual(response.status_code, 403)
+
+    @patch("assistant_api.get_db")
+    def test_locked_demo_patient_cannot_get_or_use_mcp_token(self, db):
+        row = {"id": 1, "role": "patient", "password_hash": "test-fixture"}
+        db.return_value.execute.return_value.fetchone.return_value = row
+        runner = self.app.test_cli_runner()
+        args = ["issue-mcp-token", "patient-01@dawak-egypt-demo.invalid"]
+        issued = runner.invoke(args=args)
+        self.assertEqual(issued.exit_code, 0)
+        headers = {"Authorization": f"Bearer {issued.output.strip()}"}
+        self.assertEqual(self.client.get("/internal/mcp/identity", headers=headers).status_code, 200)
+
+        row["password_hash"] = "!"
+        self.assertEqual(self.client.get("/internal/mcp/identity", headers=headers).status_code, 403)
+        denied = runner.invoke(args=args)
+        self.assertNotEqual(denied.exit_code, 0)
+        self.assertIn("No matching eligible patient", denied.output)
 
     @patch("assistant_api.get_db")
     def test_bridge_validates_input_and_assistant_keeps_csrf(self, db):
         with self.app.app_context():
             token = mint_token(1, "write", 60)
-        db.return_value.execute.return_value.fetchone.return_value = {"role": "patient"}
+        db.return_value.execute.return_value.fetchone.return_value = {"role": "patient", "password_hash": "test-fixture"}
         response = self.client.post("/internal/mcp/tools/check_availability",
                                     headers={"Authorization": f"Bearer {token}"}, json={"listing_id": True})
         self.assertEqual(response.status_code, 400)

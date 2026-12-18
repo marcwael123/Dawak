@@ -72,6 +72,8 @@ asgi = mcp.streamable_http_app()
 async def application(scope, receive, send):
     if scope["type"] != "http":
         return await asgi(scope, receive, send)
+    if scope["path"] == "/health" and scope["method"] == "GET":
+        return await JSONResponse({"status": "ok"})(scope, receive, send)
     if scope["path"] != "/mcp":
         return await JSONResponse({"error": "Not found"}, 404)(scope, receive, send)
     headers = Headers(scope=scope)
