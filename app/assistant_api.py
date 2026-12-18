@@ -16,6 +16,7 @@ from shared.db import get_db, transaction
 bridge = Blueprint("mcp_bridge", __name__, url_prefix="/internal/mcp")
 log = logging.getLogger("gunicorn.error")
 MAX_AGE = 86400
+LOCKED_PASSWORD = "!"  # Must match the demo seed sentinel.
 
 
 def signer(salt):
@@ -44,8 +45,10 @@ def authenticate():
     if (type(claims.get("sub")) is not int or claims.get("scope") not in ("read", "write")
             or type(claims.get("exp")) is not int or claims["exp"] <= time.time()):
         abort(401)
-    user = get_db().execute("SELECT role FROM users WHERE id = %s", (claims["sub"],)).fetchone()
-    if not user or user["role"] != "patient":
+    user = get_db().execute(
+        "SELECT role, password_hash FROM users WHERE id = %s", (claims["sub"],)
+    ).fetchone()
+    if not user or user["role"] != "patient" or user["password_hash"] == LOCKED_PASSWORD:
         abort(403)
     g.mcp_user = claims["sub"]
     g.mcp_scope = claims["scope"]
@@ -125,8 +128,8 @@ def run_tool(name):
 @click.option("--seconds", default=3600, type=click.IntRange(60, MAX_AGE))
 @with_appcontext
 def issue_token(email, write, seconds):
-    user = get_db().execute("SELECT id FROM users WHERE lower(email)=%s AND role='patient'",
+    user = get_db().execute("SELECT id, password_hash FROM users WHERE lower(email)=%s AND role='patient'",
                             (email.strip().lower(),)).fetchone()
-    if not user:
-        raise click.ClickException("No matching patient.")
+    if not user or user["password_hash"] == LOCKED_PASSWORD:
+        raise click.ClickException("No matching eligible patient.")
     click.echo(mint_token(user["id"], "write" if write else "read", seconds))

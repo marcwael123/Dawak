@@ -11,7 +11,7 @@ The optional [demo seed](../database/seed-egypt-demo.sql) adds a sourced medicat
 
 ## Local MCP preview
 
-Open [Dawak over local HTTPS](https://127.0.0.1:8448/). If the local preview certificate needs to be trusted, use the existing local certificate procedure. Log in with `patient-01@dawak-egypt-demo.invalid` or `pharmacy-01@dawak-egypt-demo.invalid` and the separate local synthetic password. Accounts 01–10 are patients, 01–26 are pharmacies, and pharmacy accounts 25–26 represent pending branches. The seed creates no admin.
+Open [Dawak over local HTTPS](https://127.0.0.1:8448/). If the local preview certificate needs to be trusted, use the existing local certificate procedure. Newly seeded accounts have password login disabled. Use separately provisioned local accounts for interactive demonstrations. Accounts 01–10 are patients, 01–26 are pharmacies, and pharmacy accounts 25–26 represent pending branches. The seed creates no admin.
 
 Search for **Panadol** and compare the prices and availability. Select **Smouha, Alexandria** to narrow the results. As a patient, request one unit from **El Ezaby - Fictional demo branch 01**. As pharmacy 01, confirm, reject or complete eligible reservations from **Manage reservations**. The assistant can use the same listings when configured. A reservation still requires user confirmation. The search and reservation pages identify demo values as synthetic.
 
@@ -19,28 +19,25 @@ Freshness uses the normal 48-hour application rule. The seed's 420 initially fre
 
 ## Operator-controlled seed procedure
 
-Use a separate demo database and demo deployment for any future AWS demonstration. Before entering the commands, confirm the Compose project, database name, owner and separate storage. Use a separate database owner credential, a separate synthetic password, separate application credentials, and access controls appropriate for a demo deployment. Keep the operational database, EBS data directory, S3 documents and credentials out of this procedure. Take or confirm a backup according to the deployment runbook before adding data to any persistent demo database. Initialize the approved schema and runtime permissions using the existing runbook. Apply the seed manually as the demo database owner, never through automatic PostgreSQL initialization. No AWS operations were performed to verify this procedure.
-
-Linux example from the separately configured demo checkout. Replace the example project, database and owner with the confirmed demo values. The hash travels inside the SQL stream and is never stored in the repository. Do not run with shell tracing or log the stream.
+Use a dedicated demo database unless the owner explicitly approves the separate proposal in the [MCP cutover guide](mcp-aws-cutover.md#proposed-exception-for-a-synthetic-only-aws-database). Confirm the connection, owner, storage and backup. Apply the seed manually as the database owner after initializing the existing schema and runtime permissions.
 
 ```sh
-set -o pipefail # Run this example in Bash.
-demo_project=dawak-aws-demo
-demo_database=dawak_demo
-demo_owner=dawak_demo_owner
-docker compose -p "$demo_project" exec -T db psql -X -U "$demo_owner" -d "$demo_database" -c 'SELECT current_database(), current_user;' || exit 1
-DEMO_HASH=$(docker compose -p "$demo_project" run --rm --no-deps web python -c 'import getpass; from werkzeug.security import generate_password_hash; print(generate_password_hash(getpass.getpass("New demo-only password: ")))') || exit 1
-(
-  case "$DEMO_HASH" in scrypt:*|pbkdf2:*) ;; *) exit 1 ;; esac
-  printf '%s\n' "\set demo_password_hash $DEMO_HASH"
-  cat database/seed-egypt-demo.sql
-) | docker compose -p "$demo_project" exec -T db psql -X -v ON_ERROR_STOP=1 -v allow_egypt_demo=on -U "$demo_owner" -d "$demo_database"
-seed_status=$?
-unset DEMO_HASH
-test "$seed_status" -eq 0
+psql -X -v ON_ERROR_STOP=1 -v allow_egypt_demo=on -d "$DAWAK_DEMO_DATABASE" -f database/seed-egypt-demo.sql
+psql -X -v ON_ERROR_STOP=1 -d "$DAWAK_DEMO_DATABASE" -f database/verify-egypt-demo.sql
 ```
 
-The SQL transaction is explicit, serialized with an advisory lock, and skips subsequent runs once the initial synthetic account marker exists. A collision on another synthetic account email causes the transaction to roll back. The seed reuses exact existing approved catalog matches. It never updates or deletes rows.
+The seed inserts only, reuses exact approved catalog matches, and takes an advisory transaction lock. It aborts on an incomplete or conflicting synthetic account namespace. If the complete cohort already exists, the seed leaves it intact, including its current credentials and timestamps. Older local seeds may have used one password for every account. Any such accounts need independent credential review before public exposure.
+
+All 36 new accounts use a sentinel that Werkzeug rejects. Enable only the specific accounts needed for a demonstration under separate operator approval, with unique randomly generated passwords delivered privately. Keep other accounts disabled. Flask refuses token issuance and rejects existing signed MCP tokens for accounts with the locked sentinel. Existing synthetic users and their credentials require a separate review.
+
+For freshness, select specific synthetic inventory IDs that an operator has checked and independently confirmed belong to the approved demo cohort. Dry-run the [refresh script](../database/refresh-egypt-demo.sql) first and keep selected stale examples for testing:
+
+```sh
+psql -X -v ON_ERROR_STOP=1 -v "demo_listing_ids=$DEMO_LISTING_IDS" -d "$DAWAK_DEMO_DATABASE" -f database/refresh-egypt-demo.sql
+psql -X -v ON_ERROR_STOP=1 -v "demo_listing_ids=$DEMO_LISTING_IDS" -v apply_demo_refresh=on -d "$DAWAK_DEMO_DATABASE" -f database/refresh-egypt-demo.sql
+```
+
+The second command updates only the selected listings’ verification timestamps. Invalid or mixed legacy/demo selections abort the whole transaction. The core 48-hour policy and Feverelle remain unchanged.
 
 ## Verification in the isolated preview
 
@@ -56,7 +53,7 @@ The SQL transaction is explicit, serialized with an advisory lock, and skips sub
 
 The preview contained 24 approved branches and two pending branches, 420 fresh and 60 stale listings, 43 out-of-stock and 64 low-stock listings, and 15 listings owned by pending branches. Stock categories overlap. The reservation totals after verification were nine pending, nine confirmed, ten rejected and ten completed. Every held unit matched a confirmed reservation and every demo reservation price matched its listing price at verification time. Existing Feverelle reservation 8 kept its original pending state, patient, quantity, price and timestamp.
 
-A scratch PostgreSQL 16 database rejected missing opt-in and a missing password hash, seeded cleanly, and skipped the second run. Local HTTPS checks covered filtered Panadol search, notices, logins, CSRF, role and pharmacy ownership enforcement, pending creation, confirmation, rejection, completion and duplicate transitions. The search displayed all 368 eligible synthetic listings and hid all 112 ineligible listings. No Gemini requests were made for these checks.
+In the earlier preview revision, a scratch PostgreSQL 16 database verified opt-in, password hash handling and repeat-run behavior. The current seed creates locked accounts instead. Local HTTPS checks covered filtered Panadol search, notices, logins, CSRF, role and pharmacy ownership enforcement, pending creation, confirmation, rejection, completion and duplicate transitions. The search displayed all 368 eligible synthetic listings and hid all 112 ineligible listings. No Gemini requests were made for these checks.
 
 The rebuilt checkout passed all 88 automated regression tests and all three restricted-role workflow checks. The initial run with the older preview image had three agent test errors because its code predated the current test signature. The rebuild resolved that image mismatch.
 

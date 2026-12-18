@@ -33,6 +33,10 @@ class ApplicationTests(ApplicationTestCase):
             with self.subTest(key=key), self.assertRaisesRegex(RuntimeError, "SECRET_KEY"):
                 create_app({"SECRET_KEY": key})
 
+    def test_demo_disabled_password_cannot_authenticate(self):
+        self.assertFalse(verify_password("!", "!"))
+        self.assertFalse(verify_password("!", secrets.token_urlsafe(32)))
+
     def test_blueprints_register_expected_routes(self):
         self.assertEqual(set(self.app.blueprints), {"search", "auth", "pharmacy", "admin", "reservations"})
         expected = {

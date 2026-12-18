@@ -11,17 +11,38 @@
 
 BEGIN;
 SET LOCAL search_path TO pg_catalog, public;
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '60s';
 SELECT pg_advisory_xact_lock(363, 20261218);
+
+CREATE TEMP TABLE demo_accounts ON COMMIT DROP AS
+SELECT role, n, format('%s-%s@dawak-egypt-demo.invalid', role, lpad(n::text, 2, '0')) AS email
+FROM (SELECT 'patient' AS role, generate_series(1, 10) AS n
+      UNION ALL SELECT 'pharmacy', generate_series(1, 26)) AS accounts;
+
+-- An exact cohort may already exist. A partial or foreign namespace fails closed.
 SELECT EXISTS (
-    SELECT 1 FROM users WHERE lower(email) = 'patient-01@dawak-egypt-demo.invalid'
+    SELECT 1 FROM users WHERE lower(email) LIKE '%@dawak-egypt-demo.invalid'
 ) AS demo_exists \gset
 \if :demo_exists
-  \echo Egyptian demo already seeded. Existing rows are preserved.
+  DO $$
+  BEGIN
+    IF (SELECT count(*) FROM users WHERE lower(email) LIKE '%@dawak-egypt-demo.invalid') <> 36
+       OR EXISTS (
+           SELECT 1 FROM demo_accounts a
+           LEFT JOIN users u ON u.email = a.email AND u.role = a.role
+               AND u.full_name = initcap(a.role) || ' Demo ' || a.n
+               AND u.phone = 'DEMO-' || left(a.role, 2) || '-' || a.n
+           LEFT JOIN pharmacies p ON p.user_id = u.id
+           WHERE u.id IS NULL OR (a.role = 'pharmacy' AND (
+               p.id IS NULL OR p.address <> 'Fictional branch. No real street address or affiliation.'
+               OR p.phone <> u.phone))
+       ) THEN
+        RAISE EXCEPTION 'Synthetic account namespace is incomplete or conflicts with existing data';
+    END IF;
+  END $$;
+  \echo Egyptian demo cohort already exists. Existing rows and credentials are preserved.
 \else
-\if :{?demo_password_hash}
-\else
-  DO $$ BEGIN RAISE EXCEPTION 'Set demo_password_hash to a synthetic Werkzeug password hash'; END $$;
-\endif
 
 CREATE TEMP TABLE demo_catalog (
     n integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -163,19 +184,10 @@ VALUES
     ('Levitra', 11713, '26446', 'LEVITRA', 'VARDENAFIL', '20.000 mg', 'Film Coated Tablets', 'BAYER PHARMA AG-GERMANY', 'Germany', 1, 'Imported'),
     ('Adol', 2177, '19770', 'Adol', 'PARACETAMOL', '500.000 mg', 'Caplet', 'JULPHAR (GULF PHARMACEUTICAL INDUSTRIES) Digdaga street, Airport Road, P.O Box 997, Ras-al -Khaimah', 'United Arab Emirates', 1, 'Imported');
 
-CREATE TEMP TABLE demo_accounts ON COMMIT DROP AS
-SELECT role, n, format('%s-%s@dawak-egypt-demo.invalid', role, lpad(n::text, 2, '0')) AS email
-FROM (SELECT 'patient' AS role, generate_series(1, 10) AS n
-      UNION ALL SELECT 'pharmacy', generate_series(1, 26)) AS accounts;
-
-CREATE TEMP TABLE demo_password (
-    hash text NOT NULL CHECK (hash ~ '^(scrypt:|pbkdf2:)')
-) ON COMMIT DROP;
-INSERT INTO demo_password VALUES (:'demo_password_hash');
-
+-- Non-Werkzeug sentinel disables password login until individual operator provisioning.
 INSERT INTO users (full_name, email, password_hash, phone, role)
-SELECT initcap(role) || ' Demo ' || n, email, hash, 'DEMO-' || left(role, 2) || '-' || n, role
-FROM demo_accounts CROSS JOIN demo_password
+SELECT initcap(role) || ' Demo ' || n, email, '!', 'DEMO-' || left(role, 2) || '-' || n, role
+FROM demo_accounts
 ORDER BY role, n;
 
 INSERT INTO pharmacies (user_id, name, address, area, phone, status)
