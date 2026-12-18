@@ -13,4 +13,4 @@ The authoritative core handout is the nine-page AIU CSE363 Cloud Computing Proje
 | MCP security | Pass | E23 records deployed tokenless HTTP 401 over verified TLS. Local tests separately cover invalid bearer, scope and ownership. |
 | MCP delivery package | Partial | E29 proves successful DNS-01 simulation and hook invocation. Actual production renewal and individual hook exit status were outside that verification. Final three-client video remains to be assembled. |
 
-[Core report](submission/reports/dawak-core.pdf) · [Bonus report](submission/reports/dawak-mcp.pdf) · [Demo and submission checklist](submission/demo-and-submission.md)
+[Core report](submission/reports/dawak-core.pdf) · [Bonus report](submission/reports/dawak-mcp.pdf) · [Evidence register](submission/evidence-index.md)
