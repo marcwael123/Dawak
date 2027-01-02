@@ -2,7 +2,13 @@
 
 ![Dawak logo](app/static/brand/dawak-logo.webp)
 
-Dawak helps patients find imported medications listed by approved pharmacies and request a reservation before travelling. Pharmacies manage inventory and collection. Administrators verify pharmacy applications and approve catalog entries. Dawak is the Alamein International University CSE363 Cloud Computing project.
+**Dawak** is an AI-powered, cloud-based healthcare platform designed to help patients locate and reserve imported and hard-to-find medications in Egypt.
+
+The platform allows patients to search for medications, compare prices and availability across pharmacies, and submit reservation requests. Pharmacies can manage their inventory, update medication availability, and process reservations, while administrators oversee pharmacy verification and medication approvals.
+
+Deployed on AWS using Docker, Dawak integrates cloud infrastructure, secure authentication, persistent storage, and role-based access control. It also features an intelligent AI assistant powered by Google Gemini and a Model Context Protocol (MCP) server, enabling integration with external AI assistants such as Claude and OpenAI Codex.
+
+Dawak aims to improve medication accessibility, reduce the time patients spend searching for essential medicines, and bridge the gap between patients and pharmacies through a secure, scalable, and intelligent digital solution.
 
 ## Stack
 
